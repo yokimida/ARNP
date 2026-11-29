@@ -1,0 +1,3548 @@
+{
+  "source": "real_synthetic",
+  "verified_runs": 30,
+  "current_code_matches_study": true,
+  "loss_tolerance": 1e-05,
+  "runs": [
+    {
+      "run": "phase1v2-final-arnp_full-s101",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.014853582018986344
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 1.3183491826057434
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 1.1964598298072815
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3968102931976318
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.11615296825766563
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.2237648107111454
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3968102931976318
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.11615296825766563
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.2237648107111454
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3968102931976318
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.11615296825766563
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.2237648107111454
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3968102633953094
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.11615296825766563
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.2237647995352745
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0024461550638079643
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 0.7194309681653976
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.609375,
+          "loss": 0.8469724655151367
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-arnp_full-s211",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.020122574642300606
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 1.377429038286209
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 1.4641976356506348
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.1545222997665405
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03646768908947706
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06843985058367252
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.1545222997665405
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03646768908947706
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06843985058367252
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.1545222997665405
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03646768908947706
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06843985058367252
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.154522329568863
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03646769002079964
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06843984965234995
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.003149474796373397
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.58203125,
+          "loss": 1.11562679708004
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.53515625,
+          "loss": 1.3711677193641663
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-arnp_full-s307",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.02113692369312048
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.4051412642002106
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 1.4486776888370514
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.4059805274009705
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03323791176080704
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.038754845038056374
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.4059805274009705
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03323791176080704
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.038754845038056374
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.4059805274009705
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03323791176080704
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.038754845038056374
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.4059805274009705
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03323790989816189
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.03875484690070152
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0020801339705940336
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.4003779292106628
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.52734375,
+          "loss": 1.3298018872737885
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-arnp_full-s401",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.017678960226476192
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 1.4356474876403809
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 1.45165354013443
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.9452532827854156
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.053958761505782604
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10683128610253334
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.9452532827854156
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.053958761505782604
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10683128610253334
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.9452532827854156
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.053958761505782604
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10683128610253334
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.9452532678842545
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.053958757780492306
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10683128423988819
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.004454680776689202
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.55078125,
+          "loss": 0.742279052734375
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 0.9499867558479309
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-arnp_full-s503",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.018173155840486288
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.4627814292907715
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 1.485491782426834
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.120297759771347
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04902965947985649
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.2233027219772339
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.120297759771347
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04902965947985649
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.2233027219772339
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.120297759771347
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04902965947985649
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.2233027219772339
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.1202977895736694
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04902965575456619
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.22330273687839508
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0016636463988106698
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.3336566090583801
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.50390625,
+          "loss": 1.7161297798156738
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-arnp_head-s101",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.014853582018986344
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 1.3183491826057434
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 1.1964598298072815
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3963619470596313
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.1159099955111742
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.22352178767323494
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3963619470596313
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.1159099955111742
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.22352178767323494
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3963619470596313
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.1159099955111742
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.22352178767323494
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3963619470596313
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.11591000109910965
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.22352179139852524
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.002569178002886474
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 0.7139213681221008
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.61328125,
+          "loss": 0.8446376919746399
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-arnp_head-s211",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.020122574642300606
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 1.377429038286209
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 1.4641976356506348
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.154536247253418
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.036424675956368446
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.0684315674006939
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.154536247253418
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.036424675956368446
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.0684315674006939
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.154536247253418
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.036424675956368446
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.0684315674006939
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.154536247253418
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.036424675956368446
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06843156926333904
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0032676507835276425
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.58203125,
+          "loss": 1.1008667945861816
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.53515625,
+          "loss": 1.359515905380249
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-arnp_head-s307",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.02113692369312048
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.4051412642002106
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 1.4486776888370514
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.4093120694160461
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03321811370551586
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.0387287987396121
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.4093120694160461
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03321811370551586
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.0387287987396121
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.4093120694160461
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03321811370551586
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.0387287987396121
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.4093120396137238
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.033218116499483585
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.0387287987396121
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.002214713313151151
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.3815900683403015
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.52734375,
+          "loss": 1.3136570155620575
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-arnp_head-s401",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.017678960226476192
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 1.4356474876403809
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 1.45165354013443
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.945811852812767
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.054015327244997025
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10697697848081589
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.945811852812767
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.054015327244997025
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10697697848081589
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.945811852812767
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.054015327244997025
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10697697848081589
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.945811852812767
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.0540153281763196
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10697698220610619
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.004621088970452547
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 0.7364486157894135
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 0.9478114694356918
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-arnp_head-s503",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.018173155840486288
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.4627814292907715
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 1.485491782426834
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.1218580603599548
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.048967307433485985
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.2230462096631527
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.1218580603599548
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.048967307433485985
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.2230462096631527
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.1218580603599548
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.048967307433485985
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.2230462096631527
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.1218579858541489
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.048967309296131134
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.2230462059378624
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0017688817461021245
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.318160206079483
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.50390625,
+          "loss": 1.6993611752986908
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-frozen-s101",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.014853582018986344
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 1.3183491826057434
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 1.1964598298072815
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.014853582018986344
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 1.3183491826057434
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 1.1964598298072815
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.014853582018986344
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 1.3183491826057434
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 1.1964598298072815
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.014853582018986344
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 1.3183491826057434
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 1.1964598298072815
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.014853582018986344
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 1.3183491826057434
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 1.1964598298072815
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.014853582018986344
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 1.3183491826057434
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 1.1964598298072815
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-frozen-s211",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.020122574642300606
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 1.377429038286209
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 1.4641976356506348
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.020122574642300606
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 1.377429038286209
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 1.4641976356506348
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.020122574642300606
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 1.377429038286209
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 1.4641976356506348
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.020122574642300606
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 1.377429038286209
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 1.4641976356506348
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.020122574642300606
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 1.377429038286209
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 1.4641976356506348
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.020122574642300606
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 1.377429038286209
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 1.4641976356506348
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-frozen-s307",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.02113692369312048
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.4051412642002106
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 1.4486776888370514
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.02113692369312048
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.4051412642002106
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 1.4486776888370514
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.02113692369312048
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.4051412642002106
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 1.4486776888370514
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.02113692369312048
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.4051412642002106
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 1.4486776888370514
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.02113692369312048
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.4051412642002106
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 1.4486776888370514
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.02113692369312048
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.4051412642002106
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 1.4486776888370514
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-frozen-s401",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.017678960226476192
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 1.4356474876403809
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 1.45165354013443
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.017678960226476192
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 1.4356474876403809
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 1.45165354013443
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.017678960226476192
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 1.4356474876403809
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 1.45165354013443
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.017678960226476192
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 1.4356474876403809
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 1.45165354013443
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.017678960226476192
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 1.4356474876403809
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 1.45165354013443
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.017678960226476192
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 1.4356474876403809
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 1.45165354013443
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-frozen-s503",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.018173155840486288
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.4627814292907715
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 1.485491782426834
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.018173155840486288
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.4627814292907715
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 1.485491782426834
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.018173155840486288
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.4627814292907715
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 1.485491782426834
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.018173155840486288
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.4627814292907715
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 1.485491782426834
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.018173155840486288
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.4627814292907715
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 1.485491782426834
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.018173155840486288
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.4627814292907715
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 1.485491782426834
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-gru34-s101",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0010217457311227918
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 2.2695011496543884
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 2.155150979757309
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 2.569254517555237
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.06249494198709726
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05795823875814676
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 2.569254517555237
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.06249494198709726
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05795823875814676
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 2.569254517555237
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.06249494198709726
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05795823875814676
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 2.569254517555237
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.06249494198709726
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05795823875814676
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.018643801100552082
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 1.09858039021492
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 1.024803027510643
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-gru34-s211",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0009646995749790221
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 2.6940084099769592
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 2.53510057926178
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.83776718378067
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.023369235452264547
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05111684463918209
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.83776718378067
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.023369235452264547
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05111684463918209
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.83776718378067
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.023369235452264547
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05111684463918209
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.83776718378067
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.023369235452264547
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05111684463918209
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.022054649889469147
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 1.2349491119384766
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 1.1313066631555557
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-gru34-s307",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.001071107661118731
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 2.2730417251586914
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 2.4088374972343445
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 2.07668000459671
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.05972541030496359
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.07468355633318424
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 2.07668000459671
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.05972541030496359
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.07468355633318424
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 2.07668000459671
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.05972541030496359
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.07468355633318424
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 2.07668000459671
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.05972541030496359
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.07468355633318424
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.024877831805497408
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.03898523747921
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 1.0628437101840973
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-gru34-s401",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0011523159628268331
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 2.4782108664512634
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 2.6827473044395447
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 1.8403510749340057
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.0649765208363533
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06686772033572197
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 1.8403510749340057
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.0649765208363533
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06686772033572197
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 1.8403510749340057
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.0649765208363533
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06686772033572197
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 1.8403510749340057
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.0649765208363533
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06686772033572197
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.01721292408183217
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 1.0993271619081497
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 1.1664040684700012
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-gru34-s503",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0014880895323585719
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 2.178289294242859
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 2.180445045232773
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.4921875,
+          "loss": 2.0037918984889984
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.049909552559256554
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.07071116380393505
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.4921875,
+          "loss": 2.0037918984889984
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.049909552559256554
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.07071116380393505
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.4921875,
+          "loss": 2.0037918984889984
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.049909552559256554
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.07071116380393505
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.4921875,
+          "loss": 2.0037918984889984
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.049909552559256554
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.07071116380393505
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.017875507473945618
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.083787813782692
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 1.077815592288971
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-gru60-s101",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.00011644912592601031
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 3.076047122478485
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 2.7008641362190247
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 2.9055960178375244
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04451655596494675
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05102917272597551
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 2.9055960178375244
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04451655596494675
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05102917272597551
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 2.9055960178375244
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04451655596494675
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05102917272597551
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 2.9055960178375244
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04451655596494675
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.05102917272597551
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.016292764339596033
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 0.9952206760644913
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 0.8820398598909378
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-gru60-s211",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0001469531016482506
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 3.065292000770569
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 3.0245822072029114
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 3.293226957321167
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.02392469998449087
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.03806420182809234
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 3.293226957321167
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.02392469998449087
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.03806420182809234
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 3.293226957321167
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.02392469998449087
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.03806420182809234
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 3.293226957321167
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.02392469998449087
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.03806420182809234
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.01756030460819602
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 1.101117879152298
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 1.0694244056940079
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-gru60-s307",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 9.306603533332236e-05
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 2.94363272190094
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 3.4205291867256165
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 3.1540366411209106
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.022980617824941874
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.03253513341769576
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 3.1540366411209106
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.022980617824941874
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.03253513341769576
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 3.1540366411209106
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.022980617824941874
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.03253513341769576
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 3.1540366411209106
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.022980617824941874
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.03253513341769576
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.008937338134273887
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.1537934839725494
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 1.4024931192398071
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-gru60-s401",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.00012789954780600965
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 3.246758759021759
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 3.44140362739563
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 2.593145728111267
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03631396871060133
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.04041717667132616
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 2.593145728111267
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03631396871060133
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.04041717667132616
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 2.593145728111267
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03631396871060133
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.04041717667132616
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 2.593145728111267
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03631396871060133
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.04041717667132616
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.012870031641796231
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 1.1336563229560852
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 1.167044222354889
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-gru60-s503",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.00017720226969686337
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 2.870270311832428
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 3.0053634643554688
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.4921875,
+          "loss": 2.627878189086914
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.028130067978054285
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.034425902646034956
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.4921875,
+          "loss": 2.627878189086914
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.028130067978054285
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.034425902646034956
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.4921875,
+          "loss": 2.627878189086914
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.028130067978054285
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.034425902646034956
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.4921875,
+          "loss": 2.627878189086914
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.028130067978054285
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.034425902646034956
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.01373383216559887
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.1145517230033875
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 1.14307801425457
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-head_sgd-s101",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.014853582018986344
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5,
+          "loss": 1.3183491826057434
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.51171875,
+          "loss": 1.1964598298072815
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3963618874549866
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.1159100029617548
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.22352178022265434
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3963618874549866
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.1159100029617548
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.22352178022265434
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3963618874549866
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.1159100029617548
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.22352178022265434
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.44921875,
+          "loss": 1.3963618874549866
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 0.99609375,
+          "loss": 0.1159100029617548
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 0.9375,
+          "loss": 0.22352178022265434
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0025691798655316234
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 0.7139213681221008
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.61328125,
+          "loss": 0.8446377068758011
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-head_sgd-s211",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.020122574642300606
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5078125,
+          "loss": 1.377429038286209
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 1.4641976356506348
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.1545363664627075
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03642468247562647
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06843158416450024
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.1545363664627075
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03642468247562647
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06843158416450024
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.1545363664627075
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03642468247562647
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06843158416450024
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.4375,
+          "loss": 2.1545363664627075
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.03642468247562647
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.06843158416450024
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.003267650317866355
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.58203125,
+          "loss": 1.100866675376892
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.53515625,
+          "loss": 1.3595158755779266
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-head_sgd-s307",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.02113692369312048
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.4051412642002106
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.515625,
+          "loss": 1.4486776888370514
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.409311980009079
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.033218120224773884
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.0387288024649024
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.409311980009079
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.033218120224773884
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.0387288024649024
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.409311980009079
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.033218120224773884
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.0387288024649024
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.453125,
+          "loss": 1.409311980009079
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.033218120224773884
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.0387288024649024
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0022147141862660646
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 1.3815898001194
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.52734375,
+          "loss": 1.3136568367481232
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-head_sgd-s401",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.017678960226476192
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.47265625,
+          "loss": 1.4356474876403809
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.44921875,
+          "loss": 1.45165354013443
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.9458118677139282
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.05401531886309385
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10697699710726738
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.9458118677139282
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.05401531886309385
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10697699710726738
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.9458118677139282
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.05401531886309385
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10697699710726738
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.515625,
+          "loss": 0.9458118677139282
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.05401531886309385
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 1.0,
+          "loss": 0.10697699710726738
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.004621095489710569
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.5546875,
+          "loss": 0.7364483326673508
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.5,
+          "loss": 0.9478112608194351
+        }
+      ]
+    },
+    {
+      "run": "phase1v2-final-head_sgd-s503",
+      "checkpoint_hash_valid": true,
+      "per_example_predictions_match": true,
+      "evaluation_read_only": true,
+      "splits_disjoint_by_identifier": true,
+      "erasure_branches_reproduced": true,
+      "measurements": [
+        {
+          "phase": "baseline",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.018173155840486288
+        },
+        {
+          "phase": "baseline",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.4627814292907715
+        },
+        {
+          "phase": "baseline",
+          "task": "transfer",
+          "accuracy": 0.49609375,
+          "loss": 1.485491782426834
+        },
+        {
+          "phase": "after_support",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.1218581199645996
+        },
+        {
+          "phase": "after_support",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04896730277687311
+        },
+        {
+          "phase": "after_support",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.2230461873114109
+        },
+        {
+          "phase": "reset",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.1218581199645996
+        },
+        {
+          "phase": "reset",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04896730277687311
+        },
+        {
+          "phase": "reset",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.2230461873114109
+        },
+        {
+          "phase": "reload",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.1218581199645996
+        },
+        {
+          "phase": "reload",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04896730277687311
+        },
+        {
+          "phase": "reload",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.2230461873114109
+        },
+        {
+          "phase": "consolidate",
+          "task": "source",
+          "accuracy": 0.5,
+          "loss": 1.1218581199645996
+        },
+        {
+          "phase": "consolidate",
+          "task": "target",
+          "accuracy": 1.0,
+          "loss": 0.04896730277687311
+        },
+        {
+          "phase": "consolidate",
+          "task": "transfer",
+          "accuracy": 0.84765625,
+          "loss": 0.2230461873114109
+        },
+        {
+          "phase": "final",
+          "task": "source",
+          "accuracy": 1.0,
+          "loss": 0.0017688817461021245
+        },
+        {
+          "phase": "final",
+          "task": "target",
+          "accuracy": 0.53125,
+          "loss": 1.3181601166725159
+        },
+        {
+          "phase": "final",
+          "task": "transfer",
+          "accuracy": 0.50390625,
+          "loss": 1.6993611752986908
+        }
+      ]
+    }
+  ]
+}

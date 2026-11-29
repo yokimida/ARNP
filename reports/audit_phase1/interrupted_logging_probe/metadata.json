@@ -1,0 +1,28 @@
+{
+  "source": "real_synthetic",
+  "created_utc": "2026-10-18T22:55:55.393688+00:00",
+  "torch": "2.9.1+cu128",
+  "numpy": "2.5.4",
+  "device": "cpu",
+  "python": "3.12.14",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "implementation_sha256": "2b022d7e6485353609bed41b21b56eac282c40db1de42e074650e73420b56b29",
+  "hardware": {
+    "cpu_ram_used_gb": 7.242755889892578,
+    "cpu_ram_percent": 97.9,
+    "cuda_available": false,
+    "gpu_name": null,
+    "vram_used_mb": null,
+    "vram_total_mb": null,
+    "process_ram_mb": 652.59375
+  },
+  "parameters": 498,
+  "trainable_parameters": 498,
+  "persistent_buffer_values": 918,
+  "source_examples": 4,
+  "online_labeled_examples": 4,
+  "cue_steps": 3,
+  "delay_steps": 0,
+  "transfer_scope": "New nuisance context; canonical semantic feature coordinates are preserved.",
+  "budget_note": "Equal examples, source optimizer steps and support opportunities; parameter counts and algorithmic costs differ. GRU is frozen during support; SGD baseline updates conventionally."
+}

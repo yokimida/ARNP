@@ -1,0 +1,38 @@
+[
+  {
+    "hidden_size": 64,
+    "steps": 5,
+    "batch_size": 32,
+    "device": "cuda",
+    "seconds": 0.21605029999045655,
+    "parameters": 5058,
+    "peak_vram_mb": 65.3818359375,
+    "process_ram_mb": 982.51171875,
+    "source": "real_synthetic",
+    "note": "Includes first-call overhead; not a throughput ranking."
+  },
+  {
+    "hidden_size": 96,
+    "steps": 5,
+    "batch_size": 32,
+    "device": "cuda",
+    "seconds": 0.03774429997429252,
+    "parameters": 10658,
+    "peak_vram_mb": 65.69775390625,
+    "process_ram_mb": 983.078125,
+    "source": "real_synthetic",
+    "note": "Includes first-call overhead; not a throughput ranking."
+  },
+  {
+    "hidden_size": 128,
+    "steps": 5,
+    "batch_size": 32,
+    "device": "cuda",
+    "seconds": 0.041798199992626905,
+    "parameters": 18306,
+    "peak_vram_mb": 66.0966796875,
+    "process_ram_mb": 983.43359375,
+    "source": "real_synthetic",
+    "note": "Includes first-call overhead; not a throughput ranking."
+  }
+]

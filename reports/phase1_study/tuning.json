@@ -1,0 +1,56 @@
+{
+  "selection_locked_before_final_runs": true,
+  "development_seed": 909,
+  "scores": [
+    {
+      "family": "arnp_full",
+      "rate": 0.03,
+      "validation_accuracy": 0.5234375
+    },
+    {
+      "family": "arnp_full",
+      "rate": 0.12,
+      "validation_accuracy": 0.91796875
+    },
+    {
+      "family": "arnp_full",
+      "rate": 0.48,
+      "validation_accuracy": 1.0
+    },
+    {
+      "family": "gru34",
+      "rate": 0.003,
+      "validation_accuracy": 0.5234375
+    },
+    {
+      "family": "gru34",
+      "rate": 0.03,
+      "validation_accuracy": 1.0
+    },
+    {
+      "family": "gru34",
+      "rate": 0.12,
+      "validation_accuracy": 1.0
+    },
+    {
+      "family": "gru60",
+      "rate": 0.003,
+      "validation_accuracy": 0.5234375
+    },
+    {
+      "family": "gru60",
+      "rate": 0.03,
+      "validation_accuracy": 1.0
+    },
+    {
+      "family": "gru60",
+      "rate": 0.12,
+      "validation_accuracy": 1.0
+    }
+  ],
+  "selected": {
+    "arnp_full": 0.48,
+    "gru34": 0.03,
+    "gru60": 0.03
+  }
+}

@@ -1,0 +1,455 @@
+{
+  "timestamp_utc": "2026-10-18T22:55:31.222495+00:00",
+  "source_files_changed_since_pilot": [],
+  "scope": "CPU audit, existing checkpoints; diagnostic controls are exploratory, not a new confirmatory study",
+  "pytest_exit_code": 0,
+  "saved_replay": [
+    {
+      "run_id": "suite-plastic-h64-s7-n80",
+      "retention": 0.5078125,
+      "transfer": 0.453125,
+      "loss": 0.9176948368549347,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-frozen-h64-s7-n80",
+      "retention": 0.5078125,
+      "transfer": 0.453125,
+      "loss": 2.0499409437179565,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-gru-h34-s7-n80",
+      "retention": 0.5078125,
+      "transfer": 0.453125,
+      "loss": 3.327983021736145,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-sgd-h34-s7-n80",
+      "retention": 0.5078125,
+      "transfer": 0.453125,
+      "loss": 2.3905750513076782,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_recurrence-h64-s7-n80",
+      "retention": 0.5078125,
+      "transfer": 0.453125,
+      "loss": 0.9148452877998352,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_inhibition-h64-s7-n80",
+      "retention": 0.5078125,
+      "transfer": 0.453125,
+      "loss": 0.8910070359706879,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_modulation-h64-s7-n80",
+      "retention": 0.5078125,
+      "transfer": 0.453125,
+      "loss": 0.9186089932918549,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_consolidation-h64-s7-n80",
+      "retention": 0.5078125,
+      "transfer": 0.453125,
+      "loss": 2.0499409437179565,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-plastic-h64-s19-n80",
+      "retention": 0.4609375,
+      "transfer": 0.4375,
+      "loss": 1.0164581537246704,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-frozen-h64-s19-n80",
+      "retention": 0.4609375,
+      "transfer": 0.4375,
+      "loss": 2.162359297275543,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-gru-h34-s19-n80",
+      "retention": 0.4609375,
+      "transfer": 0.4375,
+      "loss": 3.5409750938415527,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-sgd-h34-s19-n80",
+      "retention": 0.4609375,
+      "transfer": 0.4375,
+      "loss": 2.4818594455718994,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_recurrence-h64-s19-n80",
+      "retention": 0.4609375,
+      "transfer": 0.4375,
+      "loss": 0.9418601989746094,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_inhibition-h64-s19-n80",
+      "retention": 0.4609375,
+      "transfer": 0.4375,
+      "loss": 0.9972662031650543,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_modulation-h64-s19-n80",
+      "retention": 0.4609375,
+      "transfer": 0.4375,
+      "loss": 1.0178959369659424,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_consolidation-h64-s19-n80",
+      "retention": 0.4609375,
+      "transfer": 0.4375,
+      "loss": 2.162359297275543,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-plastic-h64-s31-n80",
+      "retention": 0.5625,
+      "transfer": 0.515625,
+      "loss": 0.6832434833049774,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-frozen-h64-s31-n80",
+      "retention": 0.5625,
+      "transfer": 0.5,
+      "loss": 1.7300132513046265,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-gru-h34-s31-n80",
+      "retention": 0.5625,
+      "transfer": 0.5,
+      "loss": 2.9511263370513916,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-sgd-h34-s31-n80",
+      "retention": 0.5625,
+      "transfer": 0.5,
+      "loss": 2.2241435050964355,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_recurrence-h64-s31-n80",
+      "retention": 0.5625,
+      "transfer": 0.5,
+      "loss": 0.7308579087257385,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_inhibition-h64-s31-n80",
+      "retention": 0.5625,
+      "transfer": 0.5234375,
+      "loss": 0.6629354357719421,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_modulation-h64-s31-n80",
+      "retention": 0.5625,
+      "transfer": 0.515625,
+      "loss": 0.6836338937282562,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "suite-no_consolidation-h64-s31-n80",
+      "retention": 0.5625,
+      "transfer": 0.5,
+      "loss": 1.7300132513046265,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "delay4-plastic-h64-s7-n80",
+      "retention": 0.5078125,
+      "transfer": 0.453125,
+      "loss": 0.8282953798770905,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "delay4-gru-h34-s7-n80",
+      "retention": 0.5078125,
+      "transfer": 0.453125,
+      "loss": 4.1333842277526855,
+      "fraction_predictions_following_bit0": 1.0,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    },
+    {
+      "run_id": "delay4-no_recurrence-h64-s7-n80",
+      "retention": 0.5078125,
+      "transfer": 0.453125,
+      "loss": 0.6938745975494385,
+      "fraction_predictions_following_bit0": 0.53125,
+      "evaluation_read_only": true,
+      "raw_records_match": true
+    }
+  ],
+  "sgd_actual_changes": [
+    {
+      "run_id": "suite-sgd-h34-s7-n80",
+      "online_updates": 48,
+      "recurrent_weight_delta_norm": 0.03763481229543686,
+      "readout_weight_delta_norm": 0.35417595505714417,
+      "reported_fast_norm": 0.0,
+      "validation_loss_first": 3.270780324935913,
+      "validation_loss_last": 2.3521881103515625
+    },
+    {
+      "run_id": "suite-sgd-h34-s19-n80",
+      "online_updates": 48,
+      "recurrent_weight_delta_norm": 0.04154461249709129,
+      "readout_weight_delta_norm": 0.3734308183193207,
+      "reported_fast_norm": 0.0,
+      "validation_loss_first": 3.4753546714782715,
+      "validation_loss_last": 2.459464430809021
+    },
+    {
+      "run_id": "suite-sgd-h34-s31-n80",
+      "online_updates": 48,
+      "recurrent_weight_delta_norm": 0.03640271723270416,
+      "readout_weight_delta_norm": 0.309310644865036,
+      "reported_fast_norm": 0.0,
+      "validation_loss_first": 2.8011159896850586,
+      "validation_loss_last": 2.1099517345428467
+    }
+  ],
+  "final_activity_identical_to_retained": [
+    "suite-plastic-h64-s7-n80",
+    "suite-frozen-h64-s7-n80",
+    "suite-gru-h34-s7-n80",
+    "suite-sgd-h34-s7-n80",
+    "suite-no_recurrence-h64-s7-n80",
+    "suite-no_inhibition-h64-s7-n80",
+    "suite-no_modulation-h64-s7-n80",
+    "suite-no_consolidation-h64-s7-n80",
+    "suite-plastic-h64-s19-n80",
+    "suite-frozen-h64-s19-n80",
+    "suite-gru-h34-s19-n80",
+    "suite-sgd-h34-s19-n80",
+    "suite-no_recurrence-h64-s19-n80",
+    "suite-no_inhibition-h64-s19-n80",
+    "suite-no_modulation-h64-s19-n80",
+    "suite-no_consolidation-h64-s19-n80",
+    "suite-plastic-h64-s31-n80",
+    "suite-frozen-h64-s31-n80",
+    "suite-gru-h34-s31-n80",
+    "suite-sgd-h34-s31-n80",
+    "suite-no_recurrence-h64-s31-n80",
+    "suite-no_inhibition-h64-s31-n80",
+    "suite-no_modulation-h64-s31-n80",
+    "suite-no_consolidation-h64-s31-n80",
+    "delay4-plastic-h64-s7-n80",
+    "delay4-gru-h34-s7-n80",
+    "delay4-no_recurrence-h64-s7-n80"
+  ],
+  "fast_state_diagnostics": [
+    {
+      "seed": 7,
+      "derived_not_original_checkpoint": true,
+      "fast_accuracy_after_state_reset_and_reload": 0.9609375,
+      "fast_context_transfer_diagnostic": 0.953125,
+      "recurrent_fast_norm": 0.0012280464870855212,
+      "readout_fast_norm": 2.296245813369751,
+      "bias_fast_norm": 0.06254079937934875,
+      "weights_roundtrip_exact": true,
+      "controls": [
+        {
+          "copied_fraction": 0.0,
+          "after_copy_before_erasing_fast": 0.9609375,
+          "after_erasing_fast": 0.5078125,
+          "transfer_after_erasing_fast": 0.453125
+        },
+        {
+          "copied_fraction": 0.5,
+          "after_copy_before_erasing_fast": 0.9609375,
+          "after_erasing_fast": 0.5078125,
+          "transfer_after_erasing_fast": 0.453125
+        },
+        {
+          "copied_fraction": 1.0,
+          "after_copy_before_erasing_fast": 0.9609375,
+          "after_erasing_fast": 0.9609375,
+          "transfer_after_erasing_fast": 0.953125
+        }
+      ],
+      "endpoint_ablations": {
+        "remove_only_recurrent_fast": {
+          "accuracy": 0.9609375,
+          "transfer": 0.953125
+        },
+        "remove_only_readout_fast_and_bias": {
+          "accuracy": 0.5078125,
+          "transfer": 0.453125
+        },
+        "scope": "Post-learning intervention only; does not replace an ablation during acquisition"
+      }
+    },
+    {
+      "seed": 19,
+      "derived_not_original_checkpoint": true,
+      "fast_accuracy_after_state_reset_and_reload": 0.75,
+      "fast_context_transfer_diagnostic": 0.71875,
+      "recurrent_fast_norm": 0.0011986267054453492,
+      "readout_fast_norm": 2.1758434772491455,
+      "bias_fast_norm": 0.062469255179166794,
+      "weights_roundtrip_exact": true,
+      "controls": [
+        {
+          "copied_fraction": 0.0,
+          "after_copy_before_erasing_fast": 0.75,
+          "after_erasing_fast": 0.4609375,
+          "transfer_after_erasing_fast": 0.4375
+        },
+        {
+          "copied_fraction": 0.5,
+          "after_copy_before_erasing_fast": 0.75,
+          "after_erasing_fast": 0.4609375,
+          "transfer_after_erasing_fast": 0.4375
+        },
+        {
+          "copied_fraction": 1.0,
+          "after_copy_before_erasing_fast": 0.75,
+          "after_erasing_fast": 0.75,
+          "transfer_after_erasing_fast": 0.71875
+        }
+      ],
+      "endpoint_ablations": {
+        "remove_only_recurrent_fast": {
+          "accuracy": 0.75,
+          "transfer": 0.71875
+        },
+        "remove_only_readout_fast_and_bias": {
+          "accuracy": 0.4609375,
+          "transfer": 0.4375
+        },
+        "scope": "Post-learning intervention only; does not replace an ablation during acquisition"
+      }
+    },
+    {
+      "seed": 31,
+      "derived_not_original_checkpoint": true,
+      "fast_accuracy_after_state_reset_and_reload": 1.0,
+      "fast_context_transfer_diagnostic": 0.75,
+      "recurrent_fast_norm": 0.0020739156752824783,
+      "readout_fast_norm": 2.4441277980804443,
+      "bias_fast_norm": 0.10525244474411011,
+      "weights_roundtrip_exact": true,
+      "controls": [
+        {
+          "copied_fraction": 0.0,
+          "after_copy_before_erasing_fast": 1.0,
+          "after_erasing_fast": 0.5625,
+          "transfer_after_erasing_fast": 0.5
+        },
+        {
+          "copied_fraction": 0.5,
+          "after_copy_before_erasing_fast": 1.0,
+          "after_erasing_fast": 0.5625,
+          "transfer_after_erasing_fast": 0.515625
+        },
+        {
+          "copied_fraction": 1.0,
+          "after_copy_before_erasing_fast": 1.0,
+          "after_erasing_fast": 1.0,
+          "transfer_after_erasing_fast": 0.75
+        }
+      ],
+      "endpoint_ablations": {
+        "remove_only_recurrent_fast": {
+          "accuracy": 1.0,
+          "transfer": 0.75
+        },
+        "remove_only_readout_fast_and_bias": {
+          "accuracy": 0.5625,
+          "transfer": 0.5
+        },
+        "scope": "Post-learning intervention only; does not replace an ablation during acquisition"
+      }
+    }
+  ],
+  "local_rule": {
+    "readout_delta_equals_supervised_gradient_step": true,
+    "weight_max_abs_error": 1.862645149230957e-09,
+    "bias_max_abs_error": 3.725290298461914e-09,
+    "gate_zero_blocks_changes": true,
+    "signs_valid": true,
+    "activation_time_scales": 16,
+    "memory_time_scales": 16,
+    "adaptation_changed": true,
+    "memory_changed": true,
+    "update_norm": 0.06117537318718044
+  },
+  "interruption_probe": {
+    "final_status": "completed",
+    "summary_has_retention": true,
+    "metrics_has_retention_row": false,
+    "evaluation_json_exists": false,
+    "tiny_training_steps": 1,
+    "online_examples": 4
+  },
+  "original_run_files_unchanged": true
+}

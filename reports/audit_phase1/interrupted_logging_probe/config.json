@@ -1,0 +1,21 @@
+{
+  "model": "plastic",
+  "hidden_size": 16,
+  "seed": 118,
+  "device": "cpu",
+  "train_steps": 1,
+  "batch_size": 4,
+  "support_examples": 2,
+  "query_examples": 8,
+  "checkpoint_every": 1,
+  "rule": "bit0",
+  "target_rule": "bit1",
+  "learning_rate": 0.003,
+  "plastic_lr": 0.12,
+  "consolidation_rate": 0.5,
+  "delay": 0,
+  "recurrence": true,
+  "inhibition": true,
+  "modulation": true,
+  "consolidation": true
+}

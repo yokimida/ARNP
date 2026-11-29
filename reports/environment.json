@@ -1,0 +1,12 @@
+{
+  "cpu_ram_used_gb": 6.684883117675781,
+  "cpu_ram_percent": 90.4,
+  "cuda_available": true,
+  "gpu_name": "NVIDIA GeForce RTX 2060",
+  "vram_used_mb": 1074.6875,
+  "vram_total_mb": 12287.6875,
+  "process_ram_mb": 488.9140625,
+  "torch": "2.9.1+cu128",
+  "torch_cuda_build": "12.8",
+  "cuda_matmul_passed": true
+}

@@ -1,0 +1,31 @@
+{
+  "source_before": 0.75,
+  "target_before": 0.625,
+  "transfer_before": 0.5,
+  "target_after_fast": 0.875,
+  "source_after_fast": 0.75,
+  "fast_norm_before_consolidation": 0.13153136980508862,
+  "recurrent_fast_norm_before_consolidation": 3.941289833164774e-06,
+  "consolidation": {
+    "consolidated_norm": 0.061976339756332655,
+    "consolidation_rate": 0.5
+  },
+  "retention": 0.875,
+  "transfer": 0.625,
+  "source_after_consolidation": 0.75,
+  "retention_after_interference": 0.25,
+  "sequential_new_accuracy": 0.375,
+  "forgetting": 0.625,
+  "adaptation_gain": 0.25,
+  "transfer_gain": 0.125,
+  "elapsed_seconds": 0.0789999999688007,
+  "source": "real_synthetic",
+  "model": "plastic",
+  "seed": 118,
+  "hidden_size": 16,
+  "device": "cpu",
+  "parameters": 498,
+  "process_ram_end_mb": 652.59375,
+  "peak_vram_allocated_mb": 0.0,
+  "checkpoint_sha256": "43778d85056d3f1ae6f5d0bda2dd584acffa2e928ed2e46b5a0914d8e9903768"
+}

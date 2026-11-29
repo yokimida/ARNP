@@ -1,0 +1,39 @@
+{
+  "protocol": "arnp-phase1-v2",
+  "code_sha256": "62de91df41b555e191ccf3a389eb21734ecd5610eb36be570130cc8173f4e45f",
+  "device": "cuda",
+  "driver_sha256": "8065a32ad269ff192b6ae2ee5732d7d9ce16d5f8dc98acc0a346e0eeb7baa03f",
+  "development_seed": 909,
+  "final_seeds": [
+    101,
+    211,
+    307,
+    401,
+    503
+  ],
+  "max_runs": 39,
+  "offline_batches": 80,
+  "batch_size": 32,
+  "target_support": 64,
+  "next_task_support": 64,
+  "query_count": 256,
+  "local_head_rates": [
+    0.03,
+    0.12,
+    0.48
+  ],
+  "gru_rates": [
+    0.003,
+    0.03,
+    0.12
+  ],
+  "selection": "Largest target validation accuracy after 64 supports; ties choose smaller rate. No test split used in development.",
+  "learning_threshold": "Validation >80% at three consecutive checks (every eight supports); count at confirmation.",
+  "scope": "Cued bit0 -> bit1 -> bit0. Transfer changes nuisance coordinates only. No architecture scaling.",
+  "primary_contrasts": [
+    "full minus head-only local",
+    "head-only local minus ordinary head SGD",
+    "full minus GRU34",
+    "full minus GRU60"
+  ]
+}

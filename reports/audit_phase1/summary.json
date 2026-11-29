@@ -1,0 +1,28 @@
+{
+  "seeds": [
+    7,
+    19,
+    31
+  ],
+  "n_seeds": 3,
+  "accuracy_fast_after_reload_mean": 0.9036458333333334,
+  "transfer_fast_mean": 0.8072916666666666,
+  "copy_controls": {
+    "0": 0.5104166666666666,
+    "0.5": 0.5104166666666666,
+    "1": 0.9036458333333334
+  },
+  "retained_checkpoints_verified": 27,
+  "stale_activity_snapshots": 27,
+  "original_runs_unchanged": true,
+  "pytest": {
+    "name": "pytest",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "tests": "62",
+    "time": "22.090",
+    "timestamp": "2026-10-18T19:55:31.612302-03:00",
+    "hostname": "HANA-VSHALOM"
+  }
+}
