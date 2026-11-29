@@ -150,7 +150,7 @@ La referencia de hardware es Windows 11, Ryzen 5 5600G, 8 GB de RAM y RTX 2060 d
 
 Se utiliza exclusivamente información sintética local. No se incorpora contenido de otros usuarios, no se ejecuta código producido por una red y no se conecta el panel a servicios externos. Cargar un checkpoint exige confiar en su procedencia; el cargador usa la modalidad restringida de PyTorch. El panel escucha solamente en la interfaz local.
 
-El código está organizado para una futura publicación en GitHub. La elección de licencia queda pendiente de su titular; esta entrega no concede una licencia open source por defecto. Antes de publicar, elegir una licencia, revisar los archivos incluidos y adjuntar resultados que conserven su procedencia experimental.
+El código de este repositorio se distribuye bajo la [MIT License](LICENSE). Consultá el archivo `LICENSE` para conocer los permisos y condiciones de reutilización. Los resultados experimentales deben conservar su procedencia y leerse junto con los protocolos y las limitaciones que permiten interpretarlos.
 
 ## Límites científicos
 
