@@ -1,0 +1,234 @@
+{
+  "selection_locked_before_final_runs": true,
+  "development_seed": 909,
+  "scores": [
+    {
+      "family": "head_sgd",
+      "params": {
+        "olr": 0.2
+      },
+      "score": 0.50390625
+    },
+    {
+      "family": "head_sgd",
+      "params": {
+        "olr": 0.5
+      },
+      "score": 0.53125
+    },
+    {
+      "family": "head_sgd",
+      "params": {
+        "olr": 1.0
+      },
+      "score": 0.51171875
+    },
+    {
+      "family": "head_sgd_owm",
+      "params": {
+        "gamma": 50.0,
+        "olr": 0.5
+      },
+      "score": 0.751953125
+    },
+    {
+      "family": "head_sgd_owm",
+      "params": {
+        "gamma": 200.0,
+        "olr": 0.5
+      },
+      "score": 0.75390625
+    },
+    {
+      "family": "arnp_rec_only",
+      "params": {
+        "plr": 0.4,
+        "rlr": 4.0
+      },
+      "score": 0.60546875
+    },
+    {
+      "family": "arnp_rec_only",
+      "params": {
+        "plr": 0.6,
+        "rlr": 8.0
+      },
+      "score": 0.76171875
+    },
+    {
+      "family": "arnp_rec_only",
+      "params": {
+        "plr": 0.6,
+        "rlr": 12.0
+      },
+      "score": 0.7265625
+    },
+    {
+      "family": "arnp_in_only",
+      "params": {
+        "plr": 0.15,
+        "ilr": 0.3
+      },
+      "score": 0.55078125
+    },
+    {
+      "family": "arnp_in_only",
+      "params": {
+        "plr": 0.3,
+        "ilr": 1.0
+      },
+      "score": 0.51953125
+    },
+    {
+      "family": "arnp_in_only",
+      "params": {
+        "plr": 0.6,
+        "ilr": 2.0
+      },
+      "score": 0.5
+    },
+    {
+      "family": "arnp_full_no_owm",
+      "params": {
+        "plr": 0.15,
+        "rlr": 1.0,
+        "ilr": 0.3
+      },
+      "score": 1.0
+    },
+    {
+      "family": "arnp_full_no_owm",
+      "params": {
+        "plr": 0.25,
+        "rlr": 2.5,
+        "ilr": 0.5
+      },
+      "score": 1.0
+    },
+    {
+      "family": "arnp_full_no_owm",
+      "params": {
+        "plr": 0.4,
+        "rlr": 2.5,
+        "ilr": 1.0
+      },
+      "score": 1.0
+    },
+    {
+      "family": "arnp_full_owm",
+      "params": {
+        "gamma": 50.0,
+        "plr": 0.6,
+        "rlr": 2.5,
+        "ilr": 0.5
+      },
+      "score": 0.9736328125
+    },
+    {
+      "family": "arnp_full_owm",
+      "params": {
+        "gamma": 50.0,
+        "plr": 0.6,
+        "rlr": 6.0,
+        "ilr": 1.5
+      },
+      "score": 0.8271484375
+    },
+    {
+      "family": "arnp_full_owm",
+      "params": {
+        "gamma": 200.0,
+        "plr": 0.6,
+        "rlr": 2.5,
+        "ilr": 0.5
+      },
+      "score": 0.97265625
+    },
+    {
+      "family": "arnp_full_owm",
+      "params": {
+        "gamma": 200.0,
+        "plr": 0.6,
+        "rlr": 6.0,
+        "ilr": 1.5
+      },
+      "score": 0.9150390625
+    },
+    {
+      "family": "gru60_sgd",
+      "params": {
+        "olr": 0.05
+      },
+      "score": 1.0
+    },
+    {
+      "family": "gru60_sgd",
+      "params": {
+        "olr": 0.15
+      },
+      "score": 1.0
+    },
+    {
+      "family": "gru60_sgd",
+      "params": {
+        "olr": 0.3
+      },
+      "score": 1.0
+    },
+    {
+      "family": "gru60_replay",
+      "params": {
+        "olr": 0.05
+      },
+      "score": 0.7822265625
+    },
+    {
+      "family": "gru60_replay",
+      "params": {
+        "olr": 0.15
+      },
+      "score": 0.845703125
+    },
+    {
+      "family": "gru60_replay",
+      "params": {
+        "olr": 0.3
+      },
+      "score": 0.9140625
+    }
+  ],
+  "selected": {
+    "head_sgd": {
+      "olr": 0.5
+    },
+    "head_sgd_owm": {
+      "gamma": 200.0,
+      "olr": 0.5
+    },
+    "arnp_rec_only": {
+      "plr": 0.6,
+      "rlr": 8.0
+    },
+    "arnp_in_only": {
+      "plr": 0.15,
+      "ilr": 0.3
+    },
+    "arnp_full_no_owm": {
+      "plr": 0.15,
+      "rlr": 1.0,
+      "ilr": 0.3
+    },
+    "arnp_full_owm": {
+      "gamma": 50.0,
+      "plr": 0.6,
+      "rlr": 2.5,
+      "ilr": 0.5
+    },
+    "gru60_sgd": {
+      "olr": 0.05
+    },
+    "gru60_replay": {
+      "olr": 0.3
+    }
+  }
+}

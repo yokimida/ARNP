@@ -1,0 +1,36 @@
+{
+  "protocol": "arnp-phase2-v1",
+  "battery": "2.1",
+  "prefix": "phase2v1-b21",
+  "code_sha256": "36beab8f0b9ce464473d2df444931899dfee6b58d5ce9e4442586f82f668c37b",
+  "device": "cuda",
+  "driver_sha256": "53e5d39f30bf2a7e085ab8eb3a54f88dc92704ce28c1dc901ccb83e969ae7c9b",
+  "development_seed": 909,
+  "final_seeds": [
+    101,
+    211,
+    307,
+    401,
+    503
+  ],
+  "rule": "bit0",
+  "target_rule": "bit1",
+  "train_steps": 80,
+  "batch_size": 32,
+  "learning_rate": 0.003,
+  "support_examples": 64,
+  "online_batch_size": 1,
+  "query_examples": 256,
+  "consolidation_rate": 1.0,
+  "replay_buffer_size": 256,
+  "conditions": [
+    "head_sgd",
+    "head_sgd_owm",
+    "arnp_no_owm",
+    "arnp_owm",
+    "gru60_sgd",
+    "gru60_replay"
+  ],
+  "selection_no_owm": "Highest after_support target validation accuracy on seed 909; ties favor smaller lr.",
+  "selection_protected": "Highest continual-learning validation mean (after_support target/source + final target/source) on seed 909."
+}

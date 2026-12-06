@@ -61,3 +61,4 @@ La GRU online del protocolo 2 vuelve a presentar toda la secuencia y calcula gra
 La consolidación sigue siendo una copia aritmética de una fracción de las modificaciones a buffers distintos. La rama principal conserva los pesos rápidos restantes. No hay protección selectiva, ensayo de recuerdos, metaplasticidad ni mecanismo demostrado que preserve automáticamente habilidades frente a nuevas actualizaciones. El aprendizaje secuencial prueba esa limitación.
 
 Los checkpoints del protocolo 2 contienen además los registros de métricas y evaluaciones. El cursor y los resultados se confirman junto con los pesos en un único archivo atómico; CSV/JSON son vistas regenerables. Las pausas son entre episodios: se conserva todo el estado necesario para ese contrato, y no se afirma reanudar en mitad de una secuencia neuronal.
+

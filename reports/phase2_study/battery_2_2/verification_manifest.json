@@ -1,0 +1,79 @@
+{
+  "source": "real_synthetic",
+  "protocol": "arnp-phase2-v1",
+  "prefix": "phase2v1-b22",
+  "completed_final_runs": 40,
+  "seeds_by_condition": {
+    "arnp_full_no_owm": [
+      101,
+      211,
+      307,
+      401,
+      503
+    ],
+    "arnp_full_owm": [
+      101,
+      211,
+      307,
+      401,
+      503
+    ],
+    "arnp_in_only": [
+      101,
+      211,
+      307,
+      401,
+      503
+    ],
+    "arnp_rec_only": [
+      101,
+      211,
+      307,
+      401,
+      503
+    ],
+    "gru60_replay": [
+      101,
+      211,
+      307,
+      401,
+      503
+    ],
+    "gru60_sgd": [
+      101,
+      211,
+      307,
+      401,
+      503
+    ],
+    "head_sgd": [
+      101,
+      211,
+      307,
+      401,
+      503
+    ],
+    "head_sgd_owm": [
+      101,
+      211,
+      307,
+      401,
+      503
+    ]
+  },
+  "provenance_groups": [
+    [
+      "36beab8f0b9ce464473d2df444931899dfee6b58d5ce9e4442586f82f668c37b",
+      200,
+      32,
+      128,
+      32,
+      256,
+      "match_01",
+      "match_23",
+      0,
+      true
+    ]
+  ],
+  "report_schema": 2
+}

@@ -1,0 +1,126 @@
+{
+  "selection_locked_before_final_runs": true,
+  "development_seed": 909,
+  "scores": [
+    {
+      "family": "arnp_no_owm",
+      "params": {
+        "plr": 0.12,
+        "rlr": 0.12
+      },
+      "score": 0.92578125
+    },
+    {
+      "family": "arnp_no_owm",
+      "params": {
+        "plr": 0.48,
+        "rlr": 0.12
+      },
+      "score": 1.0
+    },
+    {
+      "family": "arnp_owm",
+      "params": {
+        "gamma": 50.0,
+        "plr": 0.48,
+        "rlr": 0.12
+      },
+      "score": 0.849609375
+    },
+    {
+      "family": "arnp_owm",
+      "params": {
+        "gamma": 50.0,
+        "plr": 1.0,
+        "rlr": 0.12
+      },
+      "score": 0.849609375
+    },
+    {
+      "family": "arnp_owm",
+      "params": {
+        "gamma": 200.0,
+        "plr": 0.48,
+        "rlr": 0.12
+      },
+      "score": 0.787109375
+    },
+    {
+      "family": "arnp_owm",
+      "params": {
+        "gamma": 200.0,
+        "plr": 1.0,
+        "rlr": 0.12
+      },
+      "score": 0.833984375
+    },
+    {
+      "family": "arnp_owm",
+      "params": {
+        "gamma": 200.0,
+        "plr": 2.0,
+        "rlr": 0.12
+      },
+      "score": 0.85546875
+    },
+    {
+      "family": "gru60_sgd",
+      "params": {
+        "olr": 0.01
+      },
+      "score": 0.71875
+    },
+    {
+      "family": "gru60_sgd",
+      "params": {
+        "olr": 0.03
+      },
+      "score": 1.0
+    },
+    {
+      "family": "gru60_sgd",
+      "params": {
+        "olr": 0.1
+      },
+      "score": 1.0
+    },
+    {
+      "family": "gru60_replay",
+      "params": {
+        "olr": 0.01
+      },
+      "score": 0.84765625
+    },
+    {
+      "family": "gru60_replay",
+      "params": {
+        "olr": 0.03
+      },
+      "score": 0.8828125
+    },
+    {
+      "family": "gru60_replay",
+      "params": {
+        "olr": 0.1
+      },
+      "score": 0.875
+    }
+  ],
+  "selected": {
+    "arnp_no_owm": {
+      "plr": 0.48,
+      "rlr": 0.12
+    },
+    "arnp_owm": {
+      "gamma": 200.0,
+      "plr": 2.0,
+      "rlr": 0.12
+    },
+    "gru60_sgd": {
+      "olr": 0.03
+    },
+    "gru60_replay": {
+      "olr": 0.03
+    }
+  }
+}

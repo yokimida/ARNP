@@ -87,3 +87,4 @@ def test_legacy_interruption_before_retention_row_recovers_results(tmp_path, mon
     runner.run_experiment(cfg, tmp_path, resume=True)
     assert "retention_transfer" in (tmp_path / "metrics.csv").read_text()
     assert read_json(tmp_path / "evaluation.json")["retention"]
+

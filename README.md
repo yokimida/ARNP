@@ -4,6 +4,33 @@ ARNP es un laboratorio local en Python/PyTorch y Streamlit para comprobar si cam
 
 Es un prototipo científico, no una simulación de un cerebro ni una demostración de AGI. Las curvas proceden de ejecuciones de tareas sintéticas reales; que los datos sean sintéticos no significa que las métricas estén inventadas. No se incluyen curvas demostrativas como resultados experimentales.
 
+## Fase 2: plasticidad local de 1 paso y consolidación ortogonal (OWM)
+
+La Fase 2 implementa el **protocolo 3 (`arnp-phase2-v1`)** definido en [docs/phase2_protocol_v1.md](docs/phase2_protocol_v1.md) para atacar los dos problemas diagnosticados en la Fase 1: encontrar una tarea que el control de salida (`head_sgd`) no pueda resolver y reducir el olvido catastrófico sin memoria episódica externa. Todos los hiperparámetros se seleccionan y bloquean únicamente con validación en la semilla `909`, y las evaluaciones finales se miden en `test` (256 consultas por regla/contexto) sobre cinco semillas inéditas (`101, 211, 307, 401, 503`). Los resultados de Fase 2 se guardan por separado en `reports/phase2_study/` sin modificar los artefactos sellados de Fase 1 ni del piloto.
+
+- **Batería 2.1 — Olvido en la tarea estática de Fase 1 (`bit0 -> bit1 -> bit0`, $N=64, B=1$):**
+  - La consolidación por proyección ortogonal (OWM normalizada por tarea con vector aumentado `[h_T, 1]` de `65×65` para proteger también el bias) resuelve el olvido del 55,47% de Fase 1 sin replay: **`arnp_owm`** obtiene **96,80% ± 6,10%** en `bit1`, conserva **100,00%** en `bit0` tras `bit1` (vs. 47,89% sin OWM y 46,95% en `gru60_sgd`) y mantiene **96,64% ± 6,25%** en `bit1` tras reaprender `bit0` (**olvido de 0,16 pp** frente a 42,97 pp en `arnp_no_owm` y 48,67 pp en `gru60_sgd`).
+  - Media de aprendizaje continuo (4 puntos): **`arnp_owm` 98,36%** y `head_sgd_owm` **97,09%**, frente a **`gru60_replay` 80,47%** (buffer fijo de ejemplos vistos en `pretrain`/`support` con igual presupuesto de 64 pasos) y `gru60_sgd` **74,57%**.
+- **Batería 2.2 — Comparación temporal cruzada (`match_01 -> match_23 -> match_01`, `d4_3cue`, $N=4096, B=32$, 128 actualizaciones):**
+  - **Control de salida derrotado:** `head_sgd` (**50,16% ± 3,83%**) y `head_sgd_owm` (**49,22% ± 3,55%**) permanecen en azar puro sobre `match_23`.
+  - **Sinergia entrada + recurrencia:** las ablaciones aisladas confirman que ni la plasticidad de entrada sola (`arnp_in_only`: **50,78% ± 1,46%**) ni la plasticidad recurrente sola sin OWM (`arnp_rec_only`: **64,45% ± 9,52%**, por debajo del umbral de 85%) bastan por sí solas; al combinarse mediante la misma proyección local de 1 paso, **`arnp_full_no_owm`** salta a **99,06% ± 2,10%** y **`arnp_full_owm`** (OWM en 3 capas: `65×65`, `64×64`, `13×13`) a **96,17% ± 4,59%** (**+46,95 pp** sobre `head_sgd_owm`).
+  - **Comparación contra GRU y GRU + replay:** `gru60_sgd` alcanza 100% en `match_23` pero sufre un olvido de **48,05 pp** (`match_01` cae a 50,78% y `match_23` final a 51,95%, media CL **74,26%**). En cambio, **`arnp_full_owm`** reduce el olvido de `match_23` a **6,72 ± 10,95 pp** (`match_23` final **89,45%**, `match_01` tras `match_23` **78,91%**) y obtiene la mayor media CL del estudio (**91,13% ± 6,03%**), comparable a **`gru60_replay` (90,66% ± 1,79%**, con buffer fijo de 512 ejemplos vistos y 64,69% de adquisición inmediata tras `support`) sin almacenar ni repetir ejemplos pasados.
+- **Límites medidos en Fase 2:**
+  - *Validación controlada, no plausibilidad biológica estricta:* la regla de 3 factores usa proyección simétrica de 1 paso ($W_{\text{out,eff}}^\top e$ en el paso final, sin BPTT multi-paso) y proyectores OWM como paso controlado antes de explorar reglas locales asimétricas o compuertas biológicas en fases futuras.
+  - *Interferencia residual por restricción de Dale:* en Batería 2.2, el recorte de signo en $W_{\text{rec}}$ rompe parcialmente la ortogonalidad de $P_{\text{rec}}$ (`recurrent_dale_interference` = `0,814 / 0,850` en `arnp_full_owm`), explicando que `match_01` tras `match_23` quede en **78,91% ± 15,85%** (63% en semillas 101 y 307 frente a 93%–96% en 211 y 401).
+  - *Caída en transferencia OOD:* al proyectar las actualizaciones al subespacio ortogonal del contexto fuente, OWM reduce la precisión bajo desplazamiento OOD `[0.5, 1.0]` (de 95,78% a **77,97%** en Batería 2.1 y de 89,38% a **72,27%** en Batería 2.2).
+
+Pasaron **89 pruebas unitarias** y una verificación independiente en CPU reprodujo exactamente las **70 corridas finales** (30 de Batería 2.1 + 40 de Batería 2.2), **1.260 evaluaciones** y todas las ramas de borrado (`reset_loss = reload_loss = 0,0`). Consultar el [informe de Fase 2](reports/phase2_study/INFORME.md), el [pre-vuelo en semilla 909](reports/phase2_study/preflight.json), la [verificación en CPU](reports/phase2_study/cpu_verification.json) y las curvas de [Batería 2.1](reports/phase2_study/battery_2_1/curves.html) y [Batería 2.2](reports/phase2_study/battery_2_2/curves.html).
+
+Para reproducir la Fase 2 completa desde la raíz del proyecto:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts\preflight_phase2.py --device cuda
+.\.venv\Scripts\python.exe scripts\run_phase2_study.py --device cuda --battery all
+.\.venv\Scripts\python.exe scripts\verify_phase2_study.py
+```
+
 ## Fase 1: auditoría y validación corregida
 
 La implementación actual usa el **protocolo 2**. Separa reiniciar actividad, guardar/cargar todas las conexiones y borrar conexiones rápidas. Incluye una señal de regla común a todos los modelos, un control de salida SGD equivalente a la regla local y una GRU que aprende durante el uso a través de la presentación completa. El panel diferencia resultados finales, corridas de desarrollo y el piloto histórico.
@@ -131,16 +158,20 @@ src/arnp/
   tasks.py             Generadores sintéticos y separaciones de datos
   config.py            Configuración serializable de experimentos
   runner.py            Protocolo histórico, evaluación y carga compatible
-  study_runner.py      Protocolo 2 y checkpoints con registros recuperables
-  study_reporting.py   Curvas por semilla y contrastes pareados
+  study_runner.py      Protocolos 2 y 3, checkpoints con registros recuperables y OWM/replay
+  study_reporting.py   Curvas por semilla y contrastes pareados (Fase 1)
+  phase2_diagnostics.py Oráculo lineal, espectro de covarianza y selectividad OWM (pre-vuelo)
+  phase2_reporting.py  Agregación, contrastes pareados y curvas de Fase 2 (Baterías 2.1 y 2.2)
   study_ui.py          Explicaciones y comparación de Fase 1
   control.py           Inicio, pausa, parada, reanudación y recursos
   cli.py               Entrada para experimentos reproducibles
   reporting.py         Agregación de métricas e informes
-tests/                 Pruebas de mecanismos, datos y persistencia
-scripts/               Instalación y apertura en Windows
+tests/                 Pruebas de mecanismos, datos, persistencia y Fase 2
+scripts/               Instalación, apertura, pre-vuelo y estudios Fase 1 / Fase 2
 docs/architecture.md   Mecanismos y decisiones de diseño
-docs/protocol.md       Protocolo y criterios de interpretación
+docs/phase1_protocol_v2.md Protocolo sellado de Fase 1
+docs/phase2_protocol_v1.md Protocolo de Fase 2 (proyección de 1 paso y OWM)
+docs/protocol.md       Protocolo histórico y criterios de interpretación
 runs/                  Artefactos locales de cada ejecución
 ```
 
@@ -150,7 +181,7 @@ La referencia de hardware es Windows 11, Ryzen 5 5600G, 8 GB de RAM y RTX 2060 d
 
 Se utiliza exclusivamente información sintética local. No se incorpora contenido de otros usuarios, no se ejecuta código producido por una red y no se conecta el panel a servicios externos. Cargar un checkpoint exige confiar en su procedencia; el cargador usa la modalidad restringida de PyTorch. El panel escucha solamente en la interfaz local.
 
-El código de este repositorio se distribuye bajo la [MIT License](LICENSE). Consultá el archivo `LICENSE` para conocer los permisos y condiciones de reutilización. Los resultados experimentales deben conservar su procedencia y leerse junto con los protocolos y las limitaciones que permiten interpretarlos.
+El código está organizado para una futura publicación en GitHub. La elección de licencia queda pendiente de su titular; esta entrega no concede una licencia open source por defecto. Antes de publicar, elegir una licencia, revisar los archivos incluidos y adjuntar resultados que conserven su procedencia experimental.
 
 ## Límites científicos
 

@@ -18,7 +18,7 @@ from torch.nn import functional as F
 from .config import ExperimentConfig
 from .control import atomic_json, read_json, resource_status
 from .models import ModelConfig, build_model
-from .tasks import TaskSpec, sample_batch
+from .tasks import TaskSpec, is_temporal_rule, sample_batch, temporal_match_batch
 
 
 METRIC_FIELDS = ["step", "phase", "loss", "accuracy", "retention", "transfer", "fast_norm",
@@ -39,7 +39,10 @@ def model_config(config):
                        consolidation_rate=config.consolidation_rate, recurrence=config.recurrence,
                        inhibition=config.inhibition, modulation=config.modulation,
                        consolidation=config.consolidation, seed=config.seed,
-                       recurrent_plasticity=config.recurrent_plasticity)
+                       recurrent_plasticity=config.recurrent_plasticity,
+                       recurrent_rule=config.recurrent_rule, recurrent_lr=config.recurrent_lr,
+                       input_plasticity=config.input_plasticity, input_lr=config.input_lr,
+                       pre_ema_decay=config.pre_ema_decay, owm_gamma=config.owm_gamma)
 
 
 def seed_everything(seed):
@@ -53,9 +56,17 @@ def seed_everything(seed):
 
 
 def present(model, x, delay=0):
-    """Tres pasos de presentación; luego pasos sin señal para memoria diferida."""
+    """Presenta entradas estáticas [B, D] (3 + delay ticks) o secuencias [B, T, D]."""
     state = model.initial_state(x.shape[0])
     activities = []
+    if x.ndim == 3:
+        for tick in range(x.shape[1]):
+            current = x[:, tick]
+            pre_state = state
+            logits, state = model(current, state)
+            if "h" in state:
+                activities.append(state["h"].detach().mean(0).cpu().numpy())
+        return logits, state, pre_state, current, activities
     for tick in range(3 + delay):
         current = x if tick < 3 else torch.zeros_like(x)
         pre_state = state
@@ -66,7 +77,8 @@ def present(model, x, delay=0):
 
 
 def tensors(spec, n, split, offset, device):
-    x, y = sample_batch(spec, n, split=split, offset=offset)
+    batch_fn = temporal_match_batch if is_temporal_rule(spec.rule) else sample_batch
+    x, y = batch_fn(spec, n, split=split, offset=offset)
     return torch.as_tensor(x, dtype=torch.float32, device=device), torch.as_tensor(y, dtype=torch.long, device=device)
 
 
@@ -136,6 +148,9 @@ def run_experiment(config, folder, resume=False):
     if config.protocol_version == 2:
         from .study_runner import run_v2
         return run_v2(config, folder, resume)
+    if config.protocol_version == 3:
+        from .study_runner import run_v3
+        return run_v3(config, folder, resume)
     config.validate()
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
