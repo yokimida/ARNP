@@ -1,0 +1,61 @@
+{
+  "chain_rules": "xor8_01,xor8_23,xor8_45,xor8_67,xor8_02,xor8_13,xor8_46,xor8_57",
+  "train_steps": 150,
+  "batch_size": 32,
+  "learning_rate": 0.005,
+  "support_examples": 32,
+  "online_batch_size": 32,
+  "query_examples": 256,
+  "conditions": {
+    "head_sgd_owm": {
+      "model": "head_sgd",
+      "plastic_lr": 0.6,
+      "online_learning_rate": 0.6,
+      "recurrent_plasticity": false,
+      "input_plasticity": false,
+      "owm_gamma": 100.0,
+      "dale_clamp": true
+    },
+    "arnp_no_owm": {
+      "model": "plastic",
+      "plastic_lr": 0.4,
+      "recurrent_lr": 2.5,
+      "recurrent_plasticity": true,
+      "input_plasticity": false,
+      "owm_gamma": 0.0,
+      "dale_clamp": true
+    },
+    "arnp_rec_owm_dale": {
+      "model": "plastic",
+      "plastic_lr": 0.6,
+      "recurrent_lr": 3.0,
+      "recurrent_plasticity": true,
+      "input_plasticity": false,
+      "owm_gamma": 100.0,
+      "dale_clamp": true
+    },
+    "arnp_rec_owm_nodale": {
+      "model": "plastic",
+      "plastic_lr": 0.6,
+      "recurrent_lr": 3.0,
+      "recurrent_plasticity": true,
+      "input_plasticity": false,
+      "owm_gamma": 100.0,
+      "dale_clamp": false
+    },
+    "gru_sgd": {
+      "model": "sgd",
+      "online_learning_rate": 0.1,
+      "replay_buffer_size": 0,
+      "owm_gamma": 0.0,
+      "dale_clamp": true
+    },
+    "gru_replay": {
+      "model": "sgd",
+      "online_learning_rate": 0.3,
+      "replay_buffer_size": 256,
+      "owm_gamma": 0.0,
+      "dale_clamp": true
+    }
+  }
+}

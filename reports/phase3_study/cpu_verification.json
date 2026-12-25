@@ -1,0 +1,15 @@
+{
+  "protocol": "arnp-phase3-v1",
+  "device": "cpu",
+  "runs_verified": 312,
+  "runs_expected": 312,
+  "total_evaluations_verified": 3042,
+  "total_predictions_verified": 778752,
+  "fp32_cross_device_tie_flips": 1,
+  "max_tie_margin": 3.725290298461914e-09,
+  "max_acc_diff": 0.00390625,
+  "max_loss_diff": 2.682209014892578e-07,
+  "peak_rss_mb": 1140.4,
+  "elapsed_seconds": 310.29,
+  "all_passed": true
+}

@@ -4,6 +4,34 @@ ARNP es un laboratorio local en Python/PyTorch y Streamlit para comprobar si cam
 
 Es un prototipo científico, no una simulación de un cerebro ni una demostración de AGI. Las curvas proceden de ejecuciones de tareas sintéticas reales; que los datos sean sintéticos no significa que las métricas estén inventadas. No se incluyen curvas demostrativas como resultados experimentales.
 
+## Fase 3: estudio de escalamiento ($H = 64 \dots 2048$)
+
+La Fase 3 implementa el **protocolo 4 (`arnp-phase3-v1`)** definido en [docs/phase3_protocol_v1.md](docs/phase3_protocol_v1.md) para evaluar si aumentar el ancho recurrente en cinco potencias de dos ($H \in \{64, 128, 256, 512, 1024\}$, más punto *stretch* $H=2048$) mejora la capacidad de aprendizaje continuo sin replay, atenúa la interferencia del recorte de Dale o produce transiciones bruscas. La auditoría de escalamiento detectó seis fallos del régimen legado (incluido un autovector de paridad de Dale que cruza $|\lambda|>1$ desde $H \ge 256$: `0,649 -> 2,581`), resueltos con parametrización $\mu$P retrocompatible (`width_scaling="mup"`, `ei_balanced_timescales=True`, radio espectral fijo en `0,645–0,672`) y proyector OWM exacto por Cholesky `float64` (`3,7×–4,5×` más rápido que `eigh`). Todos los hiperparámetros $\mu$P se bloquean en `validation` de la semilla `909` (compuerta G0) y se evalúan en `test` sobre las cinco semillas inéditas (`101, 211, 307, 401, 503`; 3 semillas `101, 211, 307` en $H=2048$). Los resultados viven en `reports/phase3_study/` sin alterar los artefactos sellados de Fase 2, Fase 1 ni del piloto.
+
+- **Batería 3.1 — Cadena de $K=8$ tareas secuenciales sin replay (`seq_xor8`, $D=20$, $H=64\dots 2048$):**
+  - **H3a confirmada en `arnp_rec_owm_nodale` (`dale_clamp=False`):** escalamiento monótono ($\rho = 1,000$) de **65,58% ± 2,89%** (`K85 = 1,0/8` tareas $\ge 85\%$) en $H=64$ a **88,55% ± 1,26%** (`K85 = 6,2/8`, ganancia pareada **+22,98 ± 3,51 pp**, olvido **2,33 pp**) en $H=1024$, alcanzando **93,70% ± 1,42%** (**`K85 = 7,33/8`**, olvido **0,86 pp**) en $H=2048$.
+  - **Ventaja sin memoria episódica:** en $H=1024$ supera a `head_sgd_owm` (`59,53%`, **+29,02 pp**, descartando atajo de *random features*), `arnp_no_owm` (`52,64%`, **+35,92 pp**), `gru_sgd` (`55,14%`, **+33,42 pp**) y `gru_replay` (`59,80%`, **+28,75 pp** y `+5,4` tareas $K_{85}$ con buffer fijo de ejemplos vistos e igual presupuesto de pasos). En $H=2048$ amplía la ventaja a **+33,94 pp** sobre `head_sgd_owm` y **+38,59 pp** sobre `gru_sgd`.
+- **Ablación `dale_clamp=True` vs. `False` — falsación mecanística de H3b:**
+  - Con el recorte duro de Dale (`dale_clamp=True`, `arnp_rec_owm_dale`), la capacidad se estanca (`59,05% -> 65,99%`, `K85 = 0,8/8` en $H=1024$; `74,33%` en $H=2048$) y `dale_interference_final` **se duplica** al escalar $H$ (`1,399 -> 2,807 -> 2,917`, ley de potencia $\beta = -0,251, R^2 = 0,963$).
+  - Causa física aislada: la cota superior nunca se alcanza (`hit_upper < 0,001%`), pero el **`37,4%`** de los pesos recurrentes óptimos bajo OWM cruzan la barrera de signo `min=0`; rectificarlos con signo fijo sobre activaciones no negativas $h_A \ge 0$ introduce un sesgo coherente que rompe la ortogonalidad de $P_{\text{rec}}$. Al retirar ese recorte (`dale_clamp=False`), la interferencia cae **14,9×** (`0,262 -> 0,189 -> 0,182`, $\beta = +0,124, R^2 = 0,952$), ganando **+22,57 pp** en Batería 3.1 y **+26,88 pp** en Tarea B (**+15,35 pp** en media CL) en Batería 3.2.
+- **Batería 3.2 — Comparación temporal de alta dimensión (`dmatch_delay0`, $d=8$ bits, $D=16$, $N=4096, B=32$) y veredicto honesto de H3c:**
+  - `arnp_full_owm_nodale` escala en Tarea B (`dmatch_23`) de **61,80% ± 8,79%** ($H=64$) a **93,13% ± 10,53%** ($H=1024$, ganancia pareada **+31,33 ± 19,25 pp**, **+43,28 pp** sobre `head_sgd_owm` en `49,84%`) y logra **95,74% ± 5,20%** de media CL, superando a `gru_sgd` (`74,69%`, **+21,05 pp**), a `arnp_full_owm_dale` (`80,39%`, **+15,35 pp**) y liderando frente a `gru_replay` (`93,54%` de media CL y **+18,98 pp** en adquisición inmediata) sin memoria episódica externa.
+  - **Escalamiento log-lineal suave, no emergencia:** el mayor salto por duplicación (`64 -> 128`, `+14,06 pp`, `44,9%` de la ganancia total) queda por debajo de los umbrales preregistrados de transición brusca (`60%` / `20 pp`), y el modelo lineal en $\log_2 H$ vence al logístico en BIC (`−109,11` vs. `−106,91` en Tarea B; `−145,38` vs. `−142,69` en media CL). No se declara emergencia.
+- **Recuperación de transferencia OOD (H3d):** escalar $H$ en `nodale` revierte gran parte de la caída OOD `[0.5, 1.0]` observada bajo OWM en Fase 2: **+23,07 pp** en Batería 3.1 (`61,90% -> 84,97%` en $1024$; `87,08%` en $2048$) y **+32,27 pp** en Batería 3.2 (`55,39% -> 87,66%` en $1024$, reduciendo la brecha `source - transfer` de OWM a solo **−5,47 pp** frente a `−17,11 pp` en Fase 2 a $H=64$).
+- **Límite arquitectónico y alcance medidos:** en la calibración de semilla `909`, la variante con 1 distractor activo de amplitud completa sobre 8 bits (`dmatch_delay1`) marcó una frontera clara entre arquitecturas: la `GRU` con compuertas preentrenó al `98,4%–100%` en todos los anchos, mientras ARNP sin compuertas quedó en `46,1%`. Al igual que en Fase 2, la plasticidad emplea proyección simétrica de 1 paso ($W_{\text{out,eff}}^\top e$) y OWM exacto como validación controlada.
+- **Recursos reales medidos y verificación independiente:** las **312 corridas finales en CUDA** (162 en Batería 3.1 + 150 en Batería 3.2) tardaron **35,0 min** (`2.099,9 s`) en RTX 2060 (12 GB) + 8 GB RAM, con pico VRAM de **`199,3 MB`** ($H=1024$) / **`599,5 MB`** ($H=2048$), pico RAM RSS de **`1.726,6 MB`**, checkpoints compactos (`40,5 MB` en $H=1024$, `160,8 MB` en $H=2048$) y `reset_loss = reload_loss = 0,0` en 312/312 corridas. Pasaron **101 pruebas unitarias** (cero regresiones sobre las 89 de Fase 1–2) y la verificación independiente en CPU aprobó **312/312 corridas**, **3.042 evaluaciones** y **778.752 predicciones** (SHA-256 exacto, pérdida máxima `2,68e-7`, 1 solo empate `float32` con margen `3,73e-9`, pico RAM `1.140,4 MB` en `310,3 s`).
+
+Consultar el [informe de Fase 3](reports/phase3_study/INFORME.md), el [protocolo 4](docs/phase3_protocol_v1.md), el [pre-vuelo en semilla 909](reports/phase3_study/preflight.json), la [verificación en CPU](reports/phase3_study/cpu_verification.json) y los gráficos de escalamiento de [Batería 3.1](reports/phase3_study/battery_3_1/scaling.html) y [Batería 3.2](reports/phase3_study/battery_3_2/scaling.html).
+
+Para reproducir la Fase 3 completa desde la raíz del proyecto:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts\preflight_phase3.py --device cuda
+.\.venv\Scripts\python.exe scripts\run_phase3_study.py --device cuda --battery all
+.\.venv\Scripts\python.exe scripts\verify_phase3_study.py
+```
+
 ## Fase 2: plasticidad local de 1 paso y consolidación ortogonal (OWM)
 
 La Fase 2 implementa el **protocolo 3 (`arnp-phase2-v1`)** definido en [docs/phase2_protocol_v1.md](docs/phase2_protocol_v1.md) para atacar los dos problemas diagnosticados en la Fase 1: encontrar una tarea que el control de salida (`head_sgd`) no pueda resolver y reducir el olvido catastrófico sin memoria episódica externa. Todos los hiperparámetros se seleccionan y bloquean únicamente con validación en la semilla `909`, y las evaluaciones finales se miden en `test` (256 consultas por regla/contexto) sobre cinco semillas inéditas (`101, 211, 307, 401, 503`). Los resultados de Fase 2 se guardan por separado en `reports/phase2_study/` sin modificar los artefactos sellados de Fase 1 ni del piloto.
@@ -158,19 +186,22 @@ src/arnp/
   tasks.py             Generadores sintéticos y separaciones de datos
   config.py            Configuración serializable de experimentos
   runner.py            Protocolo histórico, evaluación y carga compatible
-  study_runner.py      Protocolos 2 y 3, checkpoints con registros recuperables y OWM/replay
+  study_runner.py      Protocolos 2, 3 y 4, checkpoints con registros recuperables y OWM/replay
   study_reporting.py   Curvas por semilla y contrastes pareados (Fase 1)
-  phase2_diagnostics.py Oráculo lineal, espectro de covarianza y selectividad OWM (pre-vuelo)
+  phase2_diagnostics.py Oráculo lineal, espectro de covarianza y selectividad OWM (pre-vuelo Fase 2)
   phase2_reporting.py  Agregación, contrastes pareados y curvas de Fase 2 (Baterías 2.1 y 2.2)
+  phase3_diagnostics.py Compuerta G0 μP, radio espectral y benchmark de hardware hasta H=2048
+  phase3_reporting.py  Agregación, leyes de potencia, test AIC/BIC y gráficos SVG de Fase 3
   study_ui.py          Explicaciones y comparación de Fase 1
   control.py           Inicio, pausa, parada, reanudación y recursos
   cli.py               Entrada para experimentos reproducibles
   reporting.py         Agregación de métricas e informes
-tests/                 Pruebas de mecanismos, datos, persistencia y Fase 2
-scripts/               Instalación, apertura, pre-vuelo y estudios Fase 1 / Fase 2
+tests/                 Pruebas de mecanismos, datos, persistencia, Fase 2 y Fase 3 (101 pruebas)
+scripts/               Instalación, apertura, pre-vuelo y estudios Fase 1 / Fase 2 / Fase 3
 docs/architecture.md   Mecanismos y decisiones de diseño
 docs/phase1_protocol_v2.md Protocolo sellado de Fase 1
 docs/phase2_protocol_v1.md Protocolo de Fase 2 (proyección de 1 paso y OWM)
+docs/phase3_protocol_v1.md Protocolo de Fase 3 (escalamiento μP y Cholesky OWM)
 docs/protocol.md       Protocolo histórico y criterios de interpretación
 runs/                  Artefactos locales de cada ejecución
 ```
@@ -181,7 +212,7 @@ La referencia de hardware es Windows 11, Ryzen 5 5600G, 8 GB de RAM y RTX 2060 d
 
 Se utiliza exclusivamente información sintética local. No se incorpora contenido de otros usuarios, no se ejecuta código producido por una red y no se conecta el panel a servicios externos. Cargar un checkpoint exige confiar en su procedencia; el cargador usa la modalidad restringida de PyTorch. El panel escucha solamente en la interfaz local.
 
-El código está organizado para una futura publicación en GitHub. La elección de licencia queda pendiente de su titular; esta entrega no concede una licencia open source por defecto. Antes de publicar, elegir una licencia, revisar los archivos incluidos y adjuntar resultados que conserven su procedencia experimental.
+Este repositorio se publica bajo licencia MIT; ver [LICENSE](LICENSE). Los artefactos locales pesados (`runs/` y `*.pt`) permanecen excluidos de Git para mantener el historial liviano y trazable.
 
 ## Límites científicos
 

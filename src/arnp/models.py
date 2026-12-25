@@ -19,6 +19,10 @@ from torch import Tensor, nn
 import torch.nn.functional as F
 
 
+MUP_REF_HIDDEN = 64.0
+MUP_REF_INPUT_DIM = 12.0
+
+
 @dataclass
 class ModelConfig:
     kind: str = "plastic"
@@ -39,6 +43,10 @@ class ModelConfig:
     input_lr: float | None = None
     pre_ema_decay: float = 0.05
     owm_gamma: float = 0.0
+    width_scaling: str = "legacy"
+    ei_balanced_timescales: bool = False
+    allocate_owm: bool | None = None
+    dale_clamp: bool = True
 
     def __post_init__(self) -> None:
         if self.kind not in {"plastic", "frozen", "gru", "sgd", "head_sgd"}:
@@ -59,6 +67,10 @@ class ModelConfig:
             raise ValueError("pre_ema_decay must be in (0, 1]")
         if self.owm_gamma < 0:
             raise ValueError("owm_gamma must be non-negative")
+        if self.width_scaling not in {"legacy", "mup"}:
+            raise ValueError(f"Unknown width_scaling: {self.width_scaling}")
+        if self.owm_gamma > 0 and self.allocate_owm is False:
+            raise ValueError("allocate_owm cannot be False when owm_gamma > 0")
 
 
 def detach_state(state: dict[str, Tensor]) -> dict[str, Tensor]:
@@ -94,7 +106,12 @@ class NeuroplasticNetwork(nn.Module):
         nn.init.normal_(self.input_projection.weight, std=0.8 / math.sqrt(config.input_dim))
         nn.init.uniform_(self.input_projection.bias, -0.25, 0.25)
         nn.init.normal_(self.recurrent_raw, mean=-2.3, std=0.35)
-        nn.init.normal_(self.readout.weight, std=0.03 / math.sqrt(h))
+        readout_std = (
+            0.03 * math.sqrt(MUP_REF_HIDDEN) / h
+            if config.width_scaling == "mup"
+            else 0.03 / math.sqrt(h)
+        )
+        nn.init.normal_(self.readout.weight, std=readout_std)
         nn.init.zeros_(self.readout.bias)
 
         n_inhibitory = max(1, round(h * 0.2)) if config.inhibition else 0
@@ -114,9 +131,18 @@ class NeuroplasticNetwork(nn.Module):
         self.register_buffer("source_gain", source_gain)
         self.register_buffer("connection_mask", connection_mask)
         # Leaky activations, slow memory and homeostatic adaptation are distinct.
-        self.register_buffer("activation_alpha", torch.linspace(0.25, 0.9, h))
-        self.register_buffer("memory_alpha", torch.linspace(0.015, 0.12, h))
-        self.register_buffer("adaptation_alpha", torch.linspace(0.025, 0.10, h))
+        if config.ei_balanced_timescales and n_inhibitory > 0:
+            n_exc = h - n_inhibitory
+            act_alpha = torch.cat((torch.linspace(0.25, 0.9, n_exc), torch.linspace(0.25, 0.9, n_inhibitory)))
+            mem_alpha = torch.cat((torch.linspace(0.015, 0.12, n_exc), torch.linspace(0.015, 0.12, n_inhibitory)))
+            adp_alpha = torch.cat((torch.linspace(0.025, 0.10, n_exc), torch.linspace(0.025, 0.10, n_inhibitory)))
+        else:
+            act_alpha = torch.linspace(0.25, 0.9, h)
+            mem_alpha = torch.linspace(0.015, 0.12, h)
+            adp_alpha = torch.linspace(0.025, 0.10, h)
+        self.register_buffer("activation_alpha", act_alpha)
+        self.register_buffer("memory_alpha", mem_alpha)
+        self.register_buffer("adaptation_alpha", adp_alpha)
         self.register_buffer("recurrent_fast", torch.zeros(h, h))
         self.register_buffer("recurrent_consolidated", torch.zeros(h, h))
         self.register_buffer("readout_fast", torch.zeros(2, h))
@@ -134,18 +160,39 @@ class NeuroplasticNetwork(nn.Module):
         self.register_buffer("pre_ema_steps", torch.zeros((), dtype=torch.long))
         # Normalized mean-covariance OWM consolidation buffers (augmented [h_T, 1]
         # for readout weight+bias, raw h_{T-1} for recurrent, augmented [x, 1] for input).
-        self.register_buffer("owm_out_cov_accum", torch.zeros(h + 1, h + 1))
-        self.register_buffer("owm_out_cov_count", torch.zeros(()))
-        self.register_buffer("owm_out_cov_cons", torch.zeros(h + 1, h + 1))
-        self.register_buffer("owm_out_projector", torch.eye(h + 1))
-        self.register_buffer("owm_rec_cov_accum", torch.zeros(h, h))
-        self.register_buffer("owm_rec_cov_count", torch.zeros(()))
-        self.register_buffer("owm_rec_cov_cons", torch.zeros(h, h))
-        self.register_buffer("owm_rec_projector", torch.eye(h))
-        self.register_buffer("owm_in_cov_accum", torch.zeros(config.input_dim + 1, config.input_dim + 1))
-        self.register_buffer("owm_in_cov_count", torch.zeros(()))
-        self.register_buffer("owm_in_cov_cons", torch.zeros(config.input_dim + 1, config.input_dim + 1))
-        self.register_buffer("owm_in_projector", torch.eye(config.input_dim + 1))
+        # In legacy mode, always allocated for bit-for-bit state_dict compatibility;
+        # in mup mode, allocated on demand when owm_gamma > 0 (or explicitly requested).
+        if config.allocate_owm is not None:
+            self.owm_allocated = bool(config.allocate_owm)
+        elif config.width_scaling == "mup":
+            self.owm_allocated = bool(config.owm_gamma > 0)
+        else:
+            self.owm_allocated = True
+        if self.owm_allocated:
+            self.register_buffer("owm_out_cov_accum", torch.zeros(h + 1, h + 1))
+            self.register_buffer("owm_out_cov_count", torch.zeros(()))
+            self.register_buffer("owm_out_cov_cons", torch.zeros(h + 1, h + 1))
+            self.register_buffer("owm_out_projector", torch.eye(h + 1))
+            self.register_buffer("owm_rec_cov_accum", torch.zeros(h, h))
+            self.register_buffer("owm_rec_cov_count", torch.zeros(()))
+            self.register_buffer("owm_rec_cov_cons", torch.zeros(h, h))
+            self.register_buffer("owm_rec_projector", torch.eye(h))
+            self.register_buffer("owm_in_cov_accum", torch.zeros(config.input_dim + 1, config.input_dim + 1))
+            self.register_buffer("owm_in_cov_count", torch.zeros(()))
+            self.register_buffer("owm_in_cov_cons", torch.zeros(config.input_dim + 1, config.input_dim + 1))
+            self.register_buffer("owm_in_projector", torch.eye(config.input_dim + 1))
+
+    @property
+    def _hidden_scale(self) -> float:
+        return (self.config.hidden_size / MUP_REF_HIDDEN) if self.config.width_scaling == "mup" else 1.0
+
+    @property
+    def _input_scale(self) -> float:
+        return (self.config.input_dim / MUP_REF_INPUT_DIM) if self.config.width_scaling == "mup" else 1.0
+
+    @property
+    def _max_recurrent_weight(self) -> float:
+        return 2.0 / self._hidden_scale
 
     @property
     def device(self) -> torch.device:
@@ -161,7 +208,13 @@ class NeuroplasticNetwork(nn.Module):
 
     def stable_recurrent(self) -> Tensor:
         # Column j is the outgoing sign of source unit j (PyTorch linear layout).
-        scale = math.sqrt(self.config.hidden_size)
+        # Under mup scaling, dividing by H / sqrt(64) keeps the structured Dale
+        # parity eigenvalue lambda_alt = -0.8 * mu_s * sqrt(64) ~ -0.65 O(1) across H.
+        scale = (
+            self.config.hidden_size / math.sqrt(MUP_REF_HIDDEN)
+            if self.config.width_scaling == "mup"
+            else math.sqrt(self.config.hidden_size)
+        )
         return (F.softplus(self.recurrent_raw) * self.source_gain * self.source_sign
                 * self.connection_mask / scale)
 
@@ -169,8 +222,23 @@ class NeuroplasticNetwork(nn.Module):
         if not self.config.recurrence:
             return self.stable_recurrent() * 0.0
         total = self.stable_recurrent() + self.recurrent_consolidated + self.recurrent_fast
-        return (torch.clamp(total * self.source_sign, min=0.0, max=2.0)
+        if not self.config.dale_clamp:
+            return total * self.connection_mask
+        return (torch.clamp(total * self.source_sign, min=0.0, max=self._max_recurrent_weight)
                 * self.source_sign * self.connection_mask)
+
+    @torch.no_grad()
+    def recurrent_clamp_fractions(self) -> dict[str, float]:
+        """Fraction of active synapses hitting the lower sign barrier (<=0) or upper clamp."""
+        active = self.connection_mask > 0.5
+        n_active = max(float(active.sum().item()), 1.0)
+        eff = self.effective_recurrent()
+        signed = (eff * self.source_sign)[active]
+        max_w = self._max_recurrent_weight
+        return {
+            "hit_zero_fraction": float((signed <= 1e-8).sum().item()) / n_active,
+            "hit_upper_fraction": float((signed >= max_w - 1e-6).sum().item()) / n_active,
+        }
 
     def _forward_with_drive(self, x: Tensor, state: dict[str, Tensor]) -> tuple[Tensor, dict[str, Tensor], Tensor]:
         if x.ndim != 2 or x.shape[1] != self.config.input_dim:
@@ -218,9 +286,20 @@ class NeuroplasticNetwork(nn.Module):
     def _psd_projector(cov: Tensor, gamma: float) -> Tensor:
         if gamma <= 0:
             return torch.eye(cov.shape[0], dtype=cov.dtype, device=cov.device)
-        # CPU float64 eigendecomposition guarantees exact symmetry and bit-for-bit
-        # determinism across CPU/CUDA for small (H+1)x(H+1) covariance matrices.
+        # CPU float64 Cholesky inverse of SPD matrix (I + gamma * S_cons): exact
+        # (~1e-14 vs eigh), ~8-10x faster and <50% peak workspace RAM at large H.
+        # Falls back to clamped eigh only if cov is numerically non-PSD.
         sym = 0.5 * (cov + cov.T).detach().cpu().to(torch.float64)
+        mat = sym.mul(float(gamma))
+        mat.diagonal().add_(1.0)
+        chol, info = torch.linalg.cholesky_ex(mat)
+        del mat
+        if int(info.item()) == 0:
+            proj = torch.cholesky_inverse(chol)
+            del chol
+            proj = 0.5 * (proj + proj.T)
+            return proj.to(dtype=cov.dtype, device=cov.device)
+        del chol
         eigvals, eigvecs = torch.linalg.eigh(sym)
         inv_diag = 1.0 / (1.0 + float(gamma) * eigvals.clamp(min=0.0))
         proj = (eigvecs * inv_diag.unsqueeze(0)) @ eigvecs.T
@@ -229,6 +308,8 @@ class NeuroplasticNetwork(nn.Module):
 
     @torch.no_grad()
     def _refresh_owm_projectors(self) -> None:
+        if not self.owm_allocated:
+            return
         self.owm_out_projector.copy_(self._psd_projector(self.owm_out_cov_cons, self.config.owm_gamma))
         self.owm_rec_projector.copy_(self._psd_projector(self.owm_rec_cov_cons, self.config.owm_gamma))
         self.owm_in_projector.copy_(self._psd_projector(self.owm_in_cov_cons, self.config.owm_gamma))
@@ -245,32 +326,40 @@ class NeuroplasticNetwork(nn.Module):
         Readout statistics augment ``h_out`` with a constant 1 coordinate so
         ``readout.bias`` is protected jointly with ``readout.weight``; input
         statistics augment ``x_in`` (2D [B, D] or 3D [B, T, D]) with a constant 1.
+        Under ``width_scaling='mup'``, hidden vectors are normalized by
+        ``1/sqrt(H/64)`` and inputs by ``1/sqrt(D/12)`` so OWM eigenvalues and
+        weight-vs-bias balance stay O(1) invariant across H and D.
         """
-        if self.config.kind == "frozen":
+        if self.config.kind == "frozen" or not self.owm_allocated:
             return
+        inv_sqrt_sh = 1.0 / math.sqrt(self._hidden_scale)
+        inv_sqrt_sd = 1.0 / math.sqrt(self._input_scale)
         if h_out is not None:
-            h_out = h_out.detach()
-            aug = self._augment_bias(h_out)
+            h_scaled = h_out.detach() * inv_sqrt_sh
+            aug = self._augment_bias(h_scaled)
             self.owm_out_cov_accum.add_(aug.T @ aug)
             self.owm_out_cov_count.add_(float(h_out.shape[0]))
         if h_pre is not None and self.config.recurrence:
-            h_pre = h_pre.detach()
-            self.owm_rec_cov_accum.add_(h_pre.T @ h_pre)
+            h_scaled = h_pre.detach() * inv_sqrt_sh
+            self.owm_rec_cov_accum.add_(h_scaled.T @ h_scaled)
             self.owm_rec_cov_count.add_(float(h_pre.shape[0]))
         if x_in is not None:
-            x_flat = x_in.detach().reshape(-1, self.config.input_dim)
+            x_flat = x_in.detach().reshape(-1, self.config.input_dim) * inv_sqrt_sd
             x_aug = self._augment_bias(x_flat)
             self.owm_in_cov_accum.add_(x_aug.T @ x_aug)
             self.owm_in_cov_count.add_(float(x_flat.shape[0]))
 
     @torch.no_grad()
     def project_readout_update(self, weight_delta: Tensor, bias_delta: Tensor) -> tuple[Tensor, Tensor]:
-        """Project a readout (weight, bias) update through the augmented P_out."""
-        if self.config.owm_gamma <= 0:
-            return weight_delta, bias_delta
-        aug = torch.cat((weight_delta, bias_delta.unsqueeze(1)), dim=1)
+        """Project a readout (weight, bias) update through augmented P_out (and mup basis)."""
+        inv_sqrt_sh = 1.0 / math.sqrt(self._hidden_scale)
+        if self.config.owm_gamma <= 0 or not self.owm_allocated:
+            if inv_sqrt_sh == 1.0:
+                return weight_delta, bias_delta
+            return weight_delta / self._hidden_scale, bias_delta
+        aug = torch.cat((weight_delta * inv_sqrt_sh, bias_delta.unsqueeze(1)), dim=1)
         projected = aug @ self.owm_out_projector
-        return projected[:, :-1], projected[:, -1]
+        return projected[:, :-1] * inv_sqrt_sh, projected[:, -1]
 
     @torch.no_grad()
     def adapt(self, x: Tensor, y: Tensor, state: dict[str, Tensor], modulator: float = 1.0) -> dict[str, float]:
@@ -310,13 +399,17 @@ class NeuroplasticNetwork(nn.Module):
         error = F.one_hot(y, 2).to(logits.dtype) - logits.softmax(-1)
         h_out = observed["h"]
         h_pre = state["h"].detach() if self.config.recurrence else torch.zeros_like(h_out)
-        if self.config.owm_gamma > 0:
-            aug_proj = self._augment_bias(h_out) @ self.owm_out_projector
+        s_h = self._hidden_scale
+        inv_sqrt_sh = 1.0 / math.sqrt(s_h)
+        inv_sqrt_sd = 1.0 / math.sqrt(self._input_scale)
+        if self.config.owm_gamma > 0 and self.owm_allocated:
+            aug_in = self._augment_bias(h_out * inv_sqrt_sh)
+            aug_proj = aug_in @ self.owm_out_projector
             aug_delta = self.config.plastic_lr * gate * (error.T @ aug_proj) / x.shape[0]
-            delta = aug_delta[:, :-1]
+            delta = aug_delta[:, :-1] * inv_sqrt_sh
             bias_delta = aug_delta[:, -1]
         else:
-            delta = self.config.plastic_lr * gate * (error.T @ h_out) / x.shape[0]
+            delta = (self.config.plastic_lr / s_h) * gate * (error.T @ h_out) / x.shape[0]
             bias_delta = self.config.plastic_lr * gate * error.mean(0)
         self.readout_fast.add_(delta)
         self.bias_fast.add_(bias_delta)
@@ -336,6 +429,9 @@ class NeuroplasticNetwork(nn.Module):
         if self.config.recurrence and self.config.recurrent_plasticity and rec_lr > 0:
             if self.config.recurrent_rule == "error_3factor":
                 # 1-step symmetric readout projection (W_out_eff^T @ e), no multi-step BPTT.
+                # Note: pre_centered is intentionally in unscaled h-coordinates (O(1) entrywise,
+                # ||h||^2 = O(H)), while owm_rec_projector is dimensionless (eigenvalues in (0, 1]),
+                # so delta_post (O(1/H)) x pre_proj (O(1)) gives O(1/H) weights and O(1) drive!
                 beta = self.config.pre_ema_decay
                 steps = int(self.pre_ema_steps.item())
                 if steps > 0:
@@ -345,7 +441,11 @@ class NeuroplasticNetwork(nn.Module):
                 pre_centered = h_pre - prior_mean
                 self.pre_ema.mul_(1.0 - beta).add_(h_pre.mean(dim=0), alpha=beta)
                 self.pre_ema_steps.add_(1)
-                pre_proj = pre_centered @ self.owm_rec_projector if self.config.owm_gamma > 0 else pre_centered
+                pre_proj = (
+                    pre_centered @ self.owm_rec_projector
+                    if (self.config.owm_gamma > 0 and self.owm_allocated)
+                    else pre_centered
+                )
                 assert delta_post is not None
                 rec_delta = rec_lr * gate * (delta_post.T @ pre_proj) / x.shape[0]
             else:
@@ -355,28 +455,35 @@ class NeuroplasticNetwork(nn.Module):
                 post = post - post.mean(-1, keepdim=True)
                 confidence = (logits.softmax(-1).gather(1, y[:, None]).mean() - 0.5
                               if self.config.modulation else logits.new_tensor(1.0))
-                rec_delta = rec_lr * gate * confidence * (post.T @ pre) / x.shape[0]
-            before = self.effective_recurrent()
-            total = before + rec_delta
-            projected = (torch.clamp(total * self.source_sign, min=0.0, max=2.0)
-                         * self.source_sign * self.connection_mask)
-            actual_delta = projected - before
+                rec_delta = (rec_lr / s_h) * gate * confidence * (post.T @ pre) / x.shape[0]
+            if self.config.dale_clamp:
+                before = self.effective_recurrent()
+                total = before + rec_delta
+                projected = (torch.clamp(total * self.source_sign, min=0.0, max=self._max_recurrent_weight)
+                             * self.source_sign * self.connection_mask)
+                actual_delta = projected - before
+            else:
+                actual_delta = rec_delta * self.connection_mask
             self.recurrent_fast.add_(actual_delta)
             rec_norm = float(actual_delta.square().sum())
 
         in_norm = 0.0
         if self.config.input_plasticity and in_lr > 0:
             assert delta_post is not None
-            x_aug = self._augment_bias(x)
-            x_proj = x_aug @ self.owm_in_projector if self.config.owm_gamma > 0 else x_aug
-            in_aug_delta = in_lr * gate * (delta_post.T @ x_proj) / x.shape[0]
-            in_w_delta = in_aug_delta[:, :-1]
+            x_aug = self._augment_bias(x * inv_sqrt_sd)
+            x_proj = (
+                x_aug @ self.owm_in_projector
+                if (self.config.owm_gamma > 0 and self.owm_allocated)
+                else x_aug
+            )
+            in_aug_delta = (in_lr * s_h) * gate * (delta_post.T @ x_proj) / x.shape[0]
+            in_w_delta = in_aug_delta[:, :-1] * inv_sqrt_sd
             in_b_delta = in_aug_delta[:, -1]
             self.input_fast.add_(in_w_delta)
             self.input_bias_fast.add_(in_b_delta)
             in_norm = float(in_w_delta.square().sum()) + float(in_b_delta.square().sum())
 
-        if self.config.owm_gamma > 0:
+        if self.config.owm_gamma > 0 and self.owm_allocated:
             self.observe_owm(
                 h_out,
                 h_pre if self.config.recurrence else None,
@@ -413,24 +520,25 @@ class NeuroplasticNetwork(nn.Module):
             fast.sub_(delta)
             moved += float(delta.square().sum())
         if rate > 0:
-            for accum_name, count_name, cons_name in (
-                ("owm_out_cov_accum", "owm_out_cov_count", "owm_out_cov_cons"),
-                ("owm_rec_cov_accum", "owm_rec_cov_count", "owm_rec_cov_cons"),
-                ("owm_in_cov_accum", "owm_in_cov_count", "owm_in_cov_cons"),
-            ):
-                accum = getattr(self, accum_name)
-                count = getattr(self, count_name)
-                cons = getattr(self, cons_name)
-                if float(count.item()) > 0.0:
-                    mean_cov = accum / count
-                    cons.add_(mean_cov, alpha=rate)
-                    if rate >= 1.0:
-                        accum.zero_()
-                        count.zero_()
-                    else:
-                        accum.mul_(1.0 - rate)
-                        count.mul_(1.0 - rate)
-            self._refresh_owm_projectors()
+            if self.owm_allocated:
+                for accum_name, count_name, cons_name in (
+                    ("owm_out_cov_accum", "owm_out_cov_count", "owm_out_cov_cons"),
+                    ("owm_rec_cov_accum", "owm_rec_cov_count", "owm_rec_cov_cons"),
+                    ("owm_in_cov_accum", "owm_in_cov_count", "owm_in_cov_cons"),
+                ):
+                    accum = getattr(self, accum_name)
+                    count = getattr(self, count_name)
+                    cons = getattr(self, cons_name)
+                    if float(count.item()) > 0.0:
+                        mean_cov = accum / count
+                        cons.add_(mean_cov, alpha=rate)
+                        if rate >= 1.0:
+                            accum.zero_()
+                            count.zero_()
+                        else:
+                            accum.mul_(1.0 - rate)
+                            count.mul_(1.0 - rate)
+                self._refresh_owm_projectors()
             self.consolidation_steps.add_(1)
         return {"consolidated_norm": math.sqrt(moved), "consolidation_rate": rate}
 
@@ -442,12 +550,13 @@ class NeuroplasticNetwork(nn.Module):
         self.bias_fast.zero_()
         self.input_fast.zero_()
         self.input_bias_fast.zero_()
-        self.owm_out_cov_accum.zero_()
-        self.owm_out_cov_count.zero_()
-        self.owm_rec_cov_accum.zero_()
-        self.owm_rec_cov_count.zero_()
-        self.owm_in_cov_accum.zero_()
-        self.owm_in_cov_count.zero_()
+        if self.owm_allocated:
+            self.owm_out_cov_accum.zero_()
+            self.owm_out_cov_count.zero_()
+            self.owm_rec_cov_accum.zero_()
+            self.owm_rec_cov_count.zero_()
+            self.owm_in_cov_accum.zero_()
+            self.owm_in_cov_count.zero_()
 
     @torch.no_grad()
     def snapshot(self) -> dict[str, Any]:
@@ -488,6 +597,14 @@ class ConventionalRecurrentNetwork(nn.Module):
         self.config = config
         self.cell = nn.GRUCell(config.input_dim, config.hidden_size)
         self.readout = nn.Linear(config.hidden_size, 2)
+        if config.width_scaling == "mup":
+            # Keep input drive O(1) across H and D, recurrent weights 1/sqrt(H),
+            # and readout weights O(1/H) matching reference H0=64, D0=12.
+            ih_bound = math.sqrt(MUP_REF_INPUT_DIM / (MUP_REF_HIDDEN * config.input_dim))
+            nn.init.uniform_(self.cell.weight_ih, -ih_bound, ih_bound)
+            ro_bound = math.sqrt(MUP_REF_HIDDEN) / config.hidden_size
+            nn.init.uniform_(self.readout.weight, -ro_bound, ro_bound)
+            nn.init.zeros_(self.readout.bias)
         self.register_buffer("online_updates", torch.zeros((), dtype=torch.long))
 
     @property
@@ -516,13 +633,16 @@ class ConventionalRecurrentNetwork(nn.Module):
             accuracy = (logits.argmax(-1) == y).float().mean()
             update_norm = 0.0
             if self.config.kind == "sgd" and gate != 0:
-                parameters = tuple(self.parameters())
+                named_params = tuple(self.named_parameters())
+                parameters = tuple(p for _, p in named_params)
                 gradients = torch.autograd.grad(loss, parameters)
+                param_scales = mup_sgd_param_scales(self)
                 with torch.no_grad():
-                    scale = self.config.learning_rate * gate
-                    for parameter, gradient in zip(parameters, gradients):
-                        parameter.add_(gradient, alpha=-scale)
-                        update_norm += float((gradient * scale).square().sum())
+                    base_scale = self.config.learning_rate * gate
+                    for (name, parameter), gradient in zip(named_params, gradients):
+                        step_scale = base_scale * param_scales[name]
+                        parameter.add_(gradient, alpha=-step_scale)
+                        update_norm += float((gradient * step_scale).square().sum())
                     self.online_updates.add_(1)
         return {"loss": float(loss.detach()), "accuracy": float(accuracy.detach()),
                 "update_norm": math.sqrt(update_norm), "modulator": gate}
@@ -542,6 +662,41 @@ class ConventionalRecurrentNetwork(nn.Module):
                 "readout": self.readout.weight.detach().cpu().numpy().copy(),
                 "readout_fast": z, "readout_consolidated": z.copy(),
                 "online_updates": int(self.online_updates), "config": asdict(self.config)}
+
+
+def mup_adam_param_groups(model: nn.Module, lr: float) -> list[dict[str, Any]]:
+    """Build Adam parameter groups respecting mup width scaling (legacy: single group)."""
+    cfg = getattr(model, "config", None)
+    if cfg is None or getattr(cfg, "width_scaling", "legacy") != "mup":
+        return [{"params": list(model.parameters()), "lr": lr}]
+    s_h = cfg.hidden_size / MUP_REF_HIDDEN
+    if isinstance(model, NeuroplasticNetwork):
+        scaled = [model.readout.weight]
+        base = [p for n, p in model.named_parameters() if n != "readout.weight"]
+        return [{"params": base, "lr": lr}, {"params": scaled, "lr": lr / s_h}]
+    scaled = [p for n, p in model.named_parameters() if n in {"cell.weight_hh", "readout.weight"}]
+    base = [p for n, p in model.named_parameters() if n not in {"cell.weight_hh", "readout.weight"}]
+    return [{"params": base, "lr": lr}, {"params": scaled, "lr": lr / s_h}]
+
+
+def mup_sgd_param_scales(model: nn.Module) -> dict[str, float]:
+    """Per-parameter online SGD multipliers for width-invariant mup GRU updates."""
+    cfg = getattr(model, "config", None)
+    if cfg is None or getattr(cfg, "width_scaling", "legacy") != "mup":
+        return {name: 1.0 for name, _ in model.named_parameters()}
+    s_h = cfg.hidden_size / MUP_REF_HIDDEN
+    s_d = cfg.input_dim / MUP_REF_INPUT_DIM
+    scales: dict[str, float] = {}
+    for name, _ in model.named_parameters():
+        if name == "readout.weight":
+            scales[name] = 1.0 / s_h
+        elif name == "cell.weight_ih":
+            scales[name] = s_h / s_d
+        elif name in {"cell.bias_ih", "cell.bias_hh"}:
+            scales[name] = s_h
+        else:
+            scales[name] = 1.0
+    return scales
 
 
 def build_model(config: ModelConfig, device: str | torch.device = "cpu") -> nn.Module:

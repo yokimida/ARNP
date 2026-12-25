@@ -18,7 +18,7 @@ from torch.nn import functional as F
 from .config import ExperimentConfig
 from .control import atomic_json, read_json, resource_status
 from .models import ModelConfig, build_model
-from .tasks import TaskSpec, is_temporal_rule, sample_batch, temporal_match_batch
+from .tasks import TaskSpec, batch_for_spec, rule_input_dim
 
 
 METRIC_FIELDS = ["step", "phase", "loss", "accuracy", "retention", "transfer", "fast_norm",
@@ -34,7 +34,8 @@ def select_device(requested):
 
 
 def model_config(config):
-    return ModelConfig(kind=config.model, hidden_size=config.hidden_size,
+    return ModelConfig(kind=config.model, input_dim=rule_input_dim(config.rule),
+                       hidden_size=config.hidden_size,
                        learning_rate=config.learning_rate, plastic_lr=config.plastic_lr,
                        consolidation_rate=config.consolidation_rate, recurrence=config.recurrence,
                        inhibition=config.inhibition, modulation=config.modulation,
@@ -42,7 +43,10 @@ def model_config(config):
                        recurrent_plasticity=config.recurrent_plasticity,
                        recurrent_rule=config.recurrent_rule, recurrent_lr=config.recurrent_lr,
                        input_plasticity=config.input_plasticity, input_lr=config.input_lr,
-                       pre_ema_decay=config.pre_ema_decay, owm_gamma=config.owm_gamma)
+                       pre_ema_decay=config.pre_ema_decay, owm_gamma=config.owm_gamma,
+                       width_scaling=config.width_scaling,
+                       ei_balanced_timescales=config.ei_balanced_timescales,
+                       dale_clamp=config.dale_clamp)
 
 
 def seed_everything(seed):
@@ -77,8 +81,7 @@ def present(model, x, delay=0):
 
 
 def tensors(spec, n, split, offset, device):
-    batch_fn = temporal_match_batch if is_temporal_rule(spec.rule) else sample_batch
-    x, y = batch_fn(spec, n, split=split, offset=offset)
+    x, y = batch_for_spec(spec, n, split=split, offset=offset)
     return torch.as_tensor(x, dtype=torch.float32, device=device), torch.as_tensor(y, dtype=torch.long, device=device)
 
 
@@ -151,6 +154,9 @@ def run_experiment(config, folder, resume=False):
     if config.protocol_version == 3:
         from .study_runner import run_v3
         return run_v3(config, folder, resume)
+    if config.protocol_version == 4:
+        from .study_runner import run_v4
+        return run_v4(config, folder, resume)
     config.validate()
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)

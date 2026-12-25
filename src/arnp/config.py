@@ -1,7 +1,7 @@
 """Configuración serializable y límites conservadores para equipos de 8 GB."""
 from dataclasses import asdict, dataclass
 
-from .tasks import ALL_RULES, is_temporal_rule
+from .tasks import ALL_RULES, is_phase3_rule, is_temporal_rule, rule_family
 
 
 @dataclass
@@ -38,31 +38,36 @@ class ExperimentConfig:
     online_batch_size: int = 1
     normalize_input_columns: bool = False
     replay_buffer_size: int = 0
+    width_scaling: str = "legacy"
+    ei_balanced_timescales: bool = False
+    dale_clamp: bool = True
+    chain_rules: str = ""
 
     def validate(self):
         if self.model not in {"plastic", "frozen", "gru", "sgd", "head_sgd"}:
             raise ValueError("Modelo desconocido")
         if self.device not in {"auto", "cpu", "cuda"}:
             raise ValueError("Dispositivo inválido")
-        for name, low, high in [("hidden_size", 16, 256), ("train_steps", 1, 2000),
+        max_hidden = 2048 if self.protocol_version == 4 else 256
+        for name, low, high in [("hidden_size", 16, max_hidden), ("train_steps", 1, 2000),
                                 ("batch_size", 1, 128), ("support_examples", 1, 512),
                                 ("online_batch_size", 1, 128),
                                 ("query_examples", 8, 1024), ("checkpoint_every", 1, 200),
-                                ("delay", 0, 24), ("replay_buffer_size", 0, 4096)]:
+                                ("delay", 0, 24), ("replay_buffer_size", 0, 8192)]:
             if not low <= getattr(self, name) <= high:
                 raise ValueError(f"{name} debe estar entre {low} y {high}")
         if self.rule not in ALL_RULES or self.target_rule not in ALL_RULES:
             raise ValueError("Regla no admitida")
-        if is_temporal_rule(self.rule) != is_temporal_rule(self.target_rule):
-            raise ValueError("rule y target_rule deben pertenecer a la misma familia (estática o temporal)")
+        if rule_family(self.rule) != rule_family(self.target_rule):
+            raise ValueError("rule y target_rule deben pertenecer a la misma familia")
         if not 0 < self.learning_rate <= 0.1 or not 0 <= self.plastic_lr <= 4:
             raise ValueError("Tasa de aprendizaje inválida")
         if not 0 <= self.consolidation_rate <= 1:
             raise ValueError("Consolidación debe estar entre 0 y 1")
-        if self.protocol_version not in {1, 2, 3} or not 0 <= self.online_learning_rate <= 4:
+        if self.protocol_version not in {1, 2, 3, 4} or not 0 <= self.online_learning_rate <= 4:
             raise ValueError("Protocolo o tasa online inválidos")
         if self.protocol_version == 1 and self.model == "head_sgd":
-            raise ValueError("head_sgd requiere protocolo 2 o 3")
+            raise ValueError("head_sgd requiere protocolo 2, 3 o 4")
         if self.recurrent_rule not in {"hebbian", "error_3factor"}:
             raise ValueError("recurrent_rule inválida")
         if self.recurrent_lr is not None and not 0 <= self.recurrent_lr <= 20:
@@ -73,6 +78,8 @@ class ExperimentConfig:
             raise ValueError("pre_ema_decay debe estar en (0, 1]")
         if not 0 <= self.owm_gamma <= 10000:
             raise ValueError("owm_gamma inválida")
+        if self.width_scaling not in {"legacy", "mup"}:
+            raise ValueError("width_scaling inválida")
         if self.protocol_version < 3 and (
             is_temporal_rule(self.rule)
             or self.recurrent_rule != "hebbian"
@@ -82,7 +89,21 @@ class ExperimentConfig:
             or self.normalize_input_columns
             or self.replay_buffer_size > 0
         ):
-            raise ValueError("Reglas temporales, error_3factor, input_plasticity, OWM, mini-lotes y replay requieren protocolo 3")
+            raise ValueError("Reglas temporales, error_3factor, input_plasticity, OWM, mini-lotes y replay requieren protocolo 3 o 4")
+        if self.chain_rules:
+            parts = [r.strip() for r in self.chain_rules.split(",") if r.strip()]
+            if len(parts) < 2 or any(r not in ALL_RULES for r in parts):
+                raise ValueError("chain_rules debe listar al menos 2 reglas válidas separadas por coma")
+            if any(rule_family(r) != rule_family(self.rule) for r in parts):
+                raise ValueError("Todas las reglas de chain_rules deben pertenecer a la misma familia que rule")
+        if self.protocol_version < 4 and (
+            is_phase3_rule(self.rule)
+            or self.width_scaling != "legacy"
+            or self.ei_balanced_timescales
+            or not self.dale_clamp
+            or bool(self.chain_rules)
+        ):
+            raise ValueError("Reglas de Fase 3, width_scaling='mup', ei_balanced_timescales, dale_clamp=False y chain_rules requieren protocolo 4")
         return self
 
     def to_dict(self):
