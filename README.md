@@ -4,6 +4,32 @@ ARNP es un laboratorio local en Python/PyTorch y Streamlit para comprobar si cam
 
 Es un prototipo científico, no una simulación de un cerebro ni una demostración de AGI. Las curvas proceden de ejecuciones de tareas sintéticas reales; que los datos sean sintéticos no significa que las métricas estén inventadas. No se incluyen curvas demostrativas como resultados experimentales.
 
+## Fase 4: compuertas dendríticas de bajo rango ($R=16$) + aprendizaje continuo bajo distractores activos
+
+La Fase 4 implementa el **protocolo 5 (`arnp-phase4-v1`)** definido en [docs/phase4_protocol_v1.md](docs/phase4_protocol_v1.md) para superar la frontera arquitectónica medida en Fase 3, donde ARNP sin compuertas quedaba en `46,1%` bajo 1 distractor activo completo (`dmatch_delay1`) mientras la GRU alcanzaba `100%` en preentrenamiento pero olvidaba la Tarea A al adaptarse en línea. Se agrega un compartimento apical dendrítico retrocompatible de bajo rango $R=16$ (`dendritic_gating=True`, `False` por defecto para preservar Fases 1–3), trazas locales hacia adelante *e-prop* opcionales (`online_credit="eprop"`, cero BPTT en línea), consolidación OWM multi-paso desacoplada (`owm_gamma=25.0`, `owm_in_gamma=2.0`, `dale_clamp=False`), normalización de columnas solo sobre la proyección de entrada (`colnorm_mode="input_only"`) y regularización equivalente de compuertas (`gate_weight_decay=0.15` en `gate_in.weight` de ARNP-DG y `weight_ih[:2H]` de la GRU). Un único conjunto de hiperparámetros $\mu$P se calibra y bloquea exclusivamente en `validation` de la semilla `909` (compuerta G0) y se evalúa en `test` sobre las cinco semillas inéditas (`101, 211, 307, 401, 503`). Los resultados viven en `reports/phase4_study/` sin alterar los artefactos sellados de Fases 1–3 ni del piloto.
+
+- **Eficiencia paramétrica frente a la GRU (`0,35×–0,53×`):** con $R=16$, ARNP-DG emplea **`8.450`** parámetros en $H=64$ (`0,53×` de los `15.874` de la GRU), **`82.946`** en $H=256$ (`0,39×` de `210.946`) y **`1.118.210`** en $H=1024$ (**`0,35×`** de `3.203.074`, apenas `+4,7%` sobre ARNP sin compuertas con `1.068.034`). El radio espectral inicial permanece fijo en `0,625–0,652` con balance E/I de compuerta exacto (`0,575 / 0,575`) y normas de actualización $\Theta(1)$ en $H=64 \dots 1024$.
+- **Batería 4.1 — Memoria resistente a distractores + aprendizaje continuo sin replay ($H=256$, $L \in \{1, 2\}$, 7 condiciones):**
+  - **H4a confirmada en lo esencial:** `arnp_dg_1step_owm` eleva `A` base desde `51,25%` (`arnp_ungated_owm`) hasta **`100,0%`** (`+48,75 pp`), adquiere `B` al **`86,09% ± 7,05%`** (`L1`, `+35,00 pp` sobre `head_sgd_owm_dg` en `51,09%`) y **`81,41% ± 10,23%`** (`L2`, `+29,69 pp` sobre `head_sgd_owm_dg` en `51,72%`), retiene **`99,69%–100,0%`** de `A` tras `B` con olvido de `B` de solo **`1,64–3,20 pp`** y alcanza una media CL (4 puntos) de **`92,56% ± 3,81%`** (`L1`) y **`89,90% ± 5,49%`** (`L2`). Supera a `gru_sgd` (`75,90%` / `72,30%`, **`+16,66` / `+17,60 pp`**) y a `gru_replay` (`85,63%` / `72,77%`, **`+6,93 pp`** en `L1` y **`+17,13 pp`** en `L2`, con `+30,78 pp` en adquisición inmediata de `B`) sin buffer episódico y con `0,39×` parámetros.
+  - *Matices honestos en $H=256$:* en `L2`, la adquisición inmediata de `B` (`81,41%`) queda `3,6 pp` debajo del umbral `85%` (superado en `L3` con `90,08%` y en $H=1024$ con `93,20%` y `93,75%`); además, el margen de media CL sobre `arnp_dg_no_owm` (`+8,73 pp` en `L1` y `+7,03 pp` en `L2`, ambos con IC 95% $>0$ y reduciendo el olvido de `B` en `−22,11` y `−10,63 pp`) queda ligeramente por debajo de `+10 pp` porque las propias compuertas ya amortiguan parte de la interferencia sobre `A` incluso sin OWM.
+- **Parsimonia de `1step` frente a `eprop_in` (H4b):** `arnp_dg_eprop_in_owm - arnp_dg_1step_owm` resulta en **`−1,33 ± 3,83 pp`** (`L1`, `91,23%` vs. `92,56%`) y **`−1,35 ± 2,38 pp`** (`L2`, `88,55%` vs. `89,90%`). Se confirma la suficiencia de `1step` (y se falsa la necesidad de *e-prop* en esta tarea): dado que las compuertas preentrenadas conservan `u_2` al `100%` en $h_{T-1}$ a través de los distractores, la actualización local de 1 paso en $t=T$ basta y evita acumular ruido distractor en las trazas $e_t^{\text{in}}$.
+- **Batería 4.2B — Prueba de estrés combinada ancho × horizonte ($H \in \{64, 256, 1024\} \times L \in \{1, 2, 3\}$):**
+  - **H4c confirmada en todos los criterios:** en $H=1024$, `arnp_dg_1step_owm` logra **`96,29% ± 3,31%`** (`L1`), **`91,50% ± 7,54%`** (`L2`) y **`95,27% ± 6,02%`** (`L3`) de media CL, con olvido $\le 4,38\text{ pp}$ (`1,25 / 0,70 / 4,38 pp`) y una caída de horizonte $L=1 \to L=3$ de apenas **`−1,02 ± 3,52 pp`** (frente al colapso de `−18,91 pp` en `arnp_ungated_owm` y `−13,87 pp` en `gru_replay`). En $H=1024, L=3$ supera a `arnp_ungated_owm` por **`+43,50 pp`**, a `head_sgd_owm_dg` por **`+20,27 pp`**, a `gru_sgd` por **`+23,69 pp`** y a `gru_replay` (`71,62%`) por **`+23,65 pp`** (**`+39,92 pp`** en adquisición inmediata de `B`) usando **`0,35×` parámetros**. El escalamiento $\mu$P ($H=64 \to 1024$) aporta ganancias pareadas significativas (`IC 95% > 0`) en los tres retardos (`+15,68 pp`, `+14,47 pp`, `+18,57 pp`).
+  - *Matiz honesto en $H=64$:* con ancho mínimo y 1 distractor (`H=64, L=1`), `gru_replay` obtiene mayor media CL global (`85,00%` frente a `80,61%` en `arnp_dg_1step_owm`, aunque con menor adquisición inmediata `57,9%` vs. `64,45%` y `1,88×` parámetros), ventaja que se revierte en $H=64, L \in \{2, 3\}$ (`77,03%` vs. `69,94%` y `76,70%` vs. `62,56%`) y en todos los retardos para $H \ge 256$; además, en `H=64, L=3`, `A` base desciende a `91,72%` con mayor dispersión (`±12,32%`), marcando el límite de capacidad de la red más angosta bajo 3 distractores completos.
+- **Robustez OOD preservada y mejorada con $H$ (H4d):** la regularización `gate_weight_decay=0.15` evita sobreajuste de compuertas bajo desplazamiento OOD `[0.5, 1.0]`. En $H=1024$, `arnp_dg_1step_owm` alcanza **`91,09% / 80,55% / 89,77%`** en `transfer`, con brecha `ood_gap` de apenas **`−2,11 / −2,81 / −3,98 pp`** (mejorando sobre `−5,47 pp` en Fase 3 y `−17,11 pp` en Fase 2) y ganancias de `+33,36 / +28,36 / +17,27 pp` al escalar de $H=64$ a $1024$.
+- **Límites científicos y recursos verificados:** las compuertas y trazas son locales en tiempo (cero BPTT en línea), pero la asignación espacial en $t=T$ mantiene proyección simétrica de 1 paso ($W_{\text{out,eff}}^\top e$), consolidación Cholesky OWM global y `dale_clamp=False`. Las **245 corridas únicas finales en CUDA** (70 en B4.1 + 225 entradas en B4.2B reutilizando 50 corridas canónicas) tardaron **`39,5 min`** (`2.367,5 s`) en RTX 2060 (12 GB) + 8 GB RAM, con pico VRAM de **`200,6 MB`** ($H=1024$, `<1,7%` de 12 GB), pico RAM RSS de **`1.257,3 MB`**, checkpoints compactos (`0,37 / 2,83 / 40,78 MB`) y `reset_loss = reload_loss = 0,0` en 245/245 corridas. Pasaron **110 pruebas unitarias** (cero regresiones sobre las 101 de Fases 1–3) y la **verificación independiente en CPU** aprobó **245/245 corridas**, **735 evaluaciones** y **188.160 predicciones individuales** con SHA-256 exacto, **0 discrepancias ni empates `float32`** (`max_acc_diff = 0,0`, diferencia máxima de pérdida `1,49e-7`, pico RAM `640,9 MB` en `102,3 s`).
+
+Consultar el [informe de Fase 4](reports/phase4_study/INFORME.md), el [protocolo 5](docs/phase4_protocol_v1.md), el [pre-vuelo en semilla 909](reports/phase4_study/preflight.json), la [verificación en CPU](reports/phase4_study/cpu_verification.json) y los gráficos interactivos de [Batería 4.1](reports/phase4_study/battery_4_1/comparison.html) y [Batería 4.2B](reports/phase4_study/battery_4_2b/scaling_horizon.html).
+
+Para reproducir la Fase 4 completa desde la raíz del proyecto:
+
+```powershell
+.\.venv\Scripts\python.exe -m pytest -q
+.\.venv\Scripts\python.exe scripts\preflight_phase4.py --device cuda
+.\.venv\Scripts\python.exe scripts\run_phase4_study.py --device cuda --battery all
+.\.venv\Scripts\python.exe scripts\verify_phase4_study.py
+```
+
 ## Fase 3: estudio de escalamiento ($H = 64 \dots 2048$)
 
 La Fase 3 implementa el **protocolo 4 (`arnp-phase3-v1`)** definido en [docs/phase3_protocol_v1.md](docs/phase3_protocol_v1.md) para evaluar si aumentar el ancho recurrente en cinco potencias de dos ($H \in \{64, 128, 256, 512, 1024\}$, más punto *stretch* $H=2048$) mejora la capacidad de aprendizaje continuo sin replay, atenúa la interferencia del recorte de Dale o produce transiciones bruscas. La auditoría de escalamiento detectó seis fallos del régimen legado (incluido un autovector de paridad de Dale que cruza $|\lambda|>1$ desde $H \ge 256$: `0,649 -> 2,581`), resueltos con parametrización $\mu$P retrocompatible (`width_scaling="mup"`, `ei_balanced_timescales=True`, radio espectral fijo en `0,645–0,672`) y proyector OWM exacto por Cholesky `float64` (`3,7×–4,5×` más rápido que `eigh`). Todos los hiperparámetros $\mu$P se bloquean en `validation` de la semilla `909` (compuerta G0) y se evalúan en `test` sobre las cinco semillas inéditas (`101, 211, 307, 401, 503`; 3 semillas `101, 211, 307` en $H=2048$). Los resultados viven en `reports/phase3_study/` sin alterar los artefactos sellados de Fase 2, Fase 1 ni del piloto.
@@ -186,22 +212,25 @@ src/arnp/
   tasks.py             Generadores sintéticos y separaciones de datos
   config.py            Configuración serializable de experimentos
   runner.py            Protocolo histórico, evaluación y carga compatible
-  study_runner.py      Protocolos 2, 3 y 4, checkpoints con registros recuperables y OWM/replay
+  study_runner.py      Protocolos 2, 3, 4 y 5, checkpoints recuperables, OWM/replay y compuertas dendríticas
   study_reporting.py   Curvas por semilla y contrastes pareados (Fase 1)
   phase2_diagnostics.py Oráculo lineal, espectro de covarianza y selectividad OWM (pre-vuelo Fase 2)
   phase2_reporting.py  Agregación, contrastes pareados y curvas de Fase 2 (Baterías 2.1 y 2.2)
   phase3_diagnostics.py Compuerta G0 μP, radio espectral y benchmark de hardware hasta H=2048
   phase3_reporting.py  Agregación, leyes de potencia, test AIC/BIC y gráficos SVG de Fase 3
+  phase4_diagnostics.py Estabilidad μP con compuertas dendríticas, selectividad P_in y pre-vuelo Fase 4
+  phase4_reporting.py  Agregación por ancho/horizonte, eficiencia paramétrica y gráficos SVG de Fase 4
   study_ui.py          Explicaciones y comparación de Fase 1
   control.py           Inicio, pausa, parada, reanudación y recursos
   cli.py               Entrada para experimentos reproducibles
   reporting.py         Agregación de métricas e informes
-tests/                 Pruebas de mecanismos, datos, persistencia, Fase 2 y Fase 3 (101 pruebas)
-scripts/               Instalación, apertura, pre-vuelo y estudios Fase 1 / Fase 2 / Fase 3
+tests/                 Pruebas de mecanismos, datos, persistencia y Fases 2, 3 y 4 (110 pruebas)
+scripts/               Instalación, apertura, pre-vuelo y estudios Fase 1 / Fase 2 / Fase 3 / Fase 4
 docs/architecture.md   Mecanismos y decisiones de diseño
 docs/phase1_protocol_v2.md Protocolo sellado de Fase 1
 docs/phase2_protocol_v1.md Protocolo de Fase 2 (proyección de 1 paso y OWM)
 docs/phase3_protocol_v1.md Protocolo de Fase 3 (escalamiento μP y Cholesky OWM)
+docs/phase4_protocol_v1.md Protocolo de Fase 4 (compuertas dendríticas R=16, e-prop y OWM desacoplado)
 docs/protocol.md       Protocolo histórico y criterios de interpretación
 runs/                  Artefactos locales de cada ejecución
 ```

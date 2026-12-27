@@ -1,0 +1,848 @@
+{
+  "h4c_horizon_delta_l1_to_l3": {
+    "arnp_ungated_owm": {
+      "64": {
+        "condition": "arnp_ungated_owm",
+        "hidden_size": 64,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.084375,
+        "std": 0.06279532278344115,
+        "ci95": 0.07795819170119528,
+        "min": -0.193359375,
+        "max": -0.04296875
+      },
+      "256": {
+        "condition": "arnp_ungated_owm",
+        "hidden_size": 256,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.1416015625,
+        "std": 0.04656370430227399,
+        "ci95": 0.05780720641938746,
+        "min": -0.1953125,
+        "max": -0.0791015625
+      },
+      "1024": {
+        "condition": "arnp_ungated_owm",
+        "hidden_size": 1024,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.1890625,
+        "std": 0.02981795709275783,
+        "ci95": 0.037017948346117976,
+        "min": -0.23046875,
+        "max": -0.1474609375
+      }
+    },
+    "head_sgd_owm_dg": {
+      "64": {
+        "condition": "head_sgd_owm_dg",
+        "hidden_size": 64,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.0345703125,
+        "std": 0.08024052225872857,
+        "ci95": 0.09961579524039826,
+        "min": -0.17578125,
+        "max": 0.0224609375
+      },
+      "256": {
+        "condition": "head_sgd_owm_dg",
+        "hidden_size": 256,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.0046875,
+        "std": 0.015828147172676967,
+        "ci95": 0.019650089797574318,
+        "min": -0.0263671875,
+        "max": 0.01171875
+      },
+      "1024": {
+        "condition": "head_sgd_owm_dg",
+        "hidden_size": 1024,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.0087890625,
+        "std": 0.006137600141590105,
+        "ci95": 0.007619615398322895,
+        "min": -0.0146484375,
+        "max": 0.0
+      }
+    },
+    "arnp_dg_1step_owm": {
+      "64": {
+        "condition": "arnp_dg_1step_owm",
+        "hidden_size": 64,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.0390625,
+        "std": 0.16543873803828768,
+        "ci95": 0.20538639317566532,
+        "min": -0.31640625,
+        "max": 0.1142578125
+      },
+      "256": {
+        "condition": "arnp_dg_1step_owm",
+        "hidden_size": 256,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.0080078125,
+        "std": 0.04550927941573513,
+        "ci95": 0.0564981748897178,
+        "min": -0.0537109375,
+        "max": 0.0673828125
+      },
+      "1024": {
+        "condition": "arnp_dg_1step_owm",
+        "hidden_size": 1024,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.01015625,
+        "std": 0.03515353722172519,
+        "ci95": 0.043641884016702846,
+        "min": -0.0595703125,
+        "max": 0.0380859375
+      }
+    },
+    "gru_sgd": {
+      "64": {
+        "condition": "gru_sgd",
+        "hidden_size": 64,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.0830078125,
+        "std": 0.11730340947418186,
+        "ci95": 0.14562807033461908,
+        "min": -0.19921875,
+        "max": 0.0615234375
+      },
+      "256": {
+        "condition": "gru_sgd",
+        "hidden_size": 256,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.05234375,
+        "std": 0.05909050494502652,
+        "ci95": 0.07335879024161242,
+        "min": -0.1279296875,
+        "max": 0.01953125
+      },
+      "1024": {
+        "condition": "gru_sgd",
+        "hidden_size": 1024,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.02734375,
+        "std": 0.030757843257858637,
+        "ci95": 0.03818478406872297,
+        "min": -0.0791015625,
+        "max": 0.001953125
+      }
+    },
+    "gru_replay": {
+      "64": {
+        "condition": "gru_replay",
+        "hidden_size": 64,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.2244140625,
+        "std": 0.10702028984143214,
+        "ci95": 0.13286193782534214,
+        "min": -0.3916015625,
+        "max": -0.1337890625
+      },
+      "256": {
+        "condition": "gru_replay",
+        "hidden_size": 256,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.1689453125,
+        "std": 0.07235464850244322,
+        "ci95": 0.08982575944196726,
+        "min": -0.2314453125,
+        "max": -0.0556640625
+      },
+      "1024": {
+        "condition": "gru_replay",
+        "hidden_size": 1024,
+        "metric": "cl_mean_accuracy",
+        "from_l": 1,
+        "to_l": 3,
+        "n": 5,
+        "mean": -0.138671875,
+        "std": 0.09768554248178661,
+        "ci95": 0.12127317624424283,
+        "min": -0.236328125,
+        "max": 0.0
+      }
+    }
+  },
+  "h4c_width_gain_64_to_1024": {
+    "arnp_ungated_owm": {
+      "L1": {
+        "target_after_support": {
+          "condition": "arnp_ungated_owm",
+          "delay": 1,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.2265625,
+          "std": 0.12831302895044408,
+          "ci95": 0.15929612692933715,
+          "min": 0.01171875,
+          "max": 0.32421875
+        },
+        "cl_mean_accuracy": {
+          "condition": "arnp_ungated_owm",
+          "delay": 1,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.1177734375,
+          "std": 0.07575003384126719,
+          "ci95": 0.09404101130166892,
+          "min": -0.00390625,
+          "max": 0.1923828125
+        }
+      },
+      "L2": {
+        "target_after_support": {
+          "condition": "arnp_ungated_owm",
+          "delay": 2,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.0171875,
+          "std": 0.02287742260054113,
+          "ci95": 0.02840151810148095,
+          "min": -0.0078125,
+          "max": 0.046875
+        },
+        "cl_mean_accuracy": {
+          "condition": "arnp_ungated_owm",
+          "delay": 2,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.008203125,
+          "std": 0.009706854406085295,
+          "ci95": 0.012050719433593477,
+          "min": -0.0078125,
+          "max": 0.017578125
+        }
+      },
+      "L3": {
+        "target_after_support": {
+          "condition": "arnp_ungated_owm",
+          "delay": 3,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.01640625,
+          "std": 0.01999450608135895,
+          "ci95": 0.0248224783147755,
+          "min": -0.0078125,
+          "max": 0.0390625
+        },
+        "cl_mean_accuracy": {
+          "condition": "arnp_ungated_owm",
+          "delay": 3,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.0130859375,
+          "std": 0.013436165676847809,
+          "ci95": 0.016680528630723623,
+          "min": 0.001953125,
+          "max": 0.0341796875
+        }
+      }
+    },
+    "head_sgd_owm_dg": {
+      "L1": {
+        "target_after_support": {
+          "condition": "head_sgd_owm_dg",
+          "delay": 1,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.02109375,
+          "std": 0.01369974837246108,
+          "ci95": 0.017007757306410215,
+          "min": 0.00390625,
+          "max": 0.0390625
+        },
+        "cl_mean_accuracy": {
+          "condition": "head_sgd_owm_dg",
+          "delay": 1,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.01015625,
+          "std": 0.006716308150019296,
+          "ci95": 0.0083380611019261,
+          "min": 0.001953125,
+          "max": 0.0185546875
+        }
+      },
+      "L2": {
+        "target_after_support": {
+          "condition": "head_sgd_owm_dg",
+          "delay": 2,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.0140625,
+          "std": 0.020780368872297478,
+          "ci95": 0.025798099418246876,
+          "min": -0.015625,
+          "max": 0.0390625
+        },
+        "cl_mean_accuracy": {
+          "condition": "head_sgd_owm_dg",
+          "delay": 2,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.0072265625,
+          "std": 0.009682261373394873,
+          "ci95": 0.012020188045712797,
+          "min": -0.0068359375,
+          "max": 0.0185546875
+        }
+      },
+      "L3": {
+        "target_after_support": {
+          "condition": "head_sgd_owm_dg",
+          "delay": 3,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": -0.01015625,
+          "std": 0.034343913500520726,
+          "ci95": 0.0426367645513382,
+          "min": -0.0625,
+          "max": 0.02734375
+        },
+        "cl_mean_accuracy": {
+          "condition": "head_sgd_owm_dg",
+          "delay": 3,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.0359375,
+          "std": 0.08093812213202016,
+          "ci95": 0.10048184102601106,
+          "min": -0.013671875,
+          "max": 0.1796875
+        }
+      }
+    },
+    "arnp_dg_1step_owm": {
+      "L1": {
+        "target_after_support": {
+          "condition": "arnp_dg_1step_owm",
+          "delay": 1,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.2875,
+          "std": 0.1450476416884294,
+          "ci95": 0.18007156194656335,
+          "min": 0.109375,
+          "max": 0.453125
+        },
+        "cl_mean_accuracy": {
+          "condition": "arnp_dg_1step_owm",
+          "delay": 1,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.1568359375,
+          "std": 0.06153351231993615,
+          "ci95": 0.07639169824843073,
+          "min": 0.0908203125,
+          "max": 0.236328125
+        }
+      },
+      "L2": {
+        "target_after_support": {
+          "condition": "arnp_dg_1step_owm",
+          "delay": 2,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.27109375,
+          "std": 0.13092057803839033,
+          "ci95": 0.16253330770424027,
+          "min": 0.12109375,
+          "max": 0.41015625
+        },
+        "cl_mean_accuracy": {
+          "condition": "arnp_dg_1step_owm",
+          "delay": 2,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.1447265625,
+          "std": 0.07440611629161653,
+          "ci95": 0.09237258478003803,
+          "min": 0.0615234375,
+          "max": 0.2314453125
+        }
+      },
+      "L3": {
+        "target_after_support": {
+          "condition": "arnp_dg_1step_owm",
+          "delay": 3,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.15625,
+          "std": 0.2454573865526993,
+          "ci95": 0.3047267399411417,
+          "min": -0.203125,
+          "max": 0.40625
+        },
+        "cl_mean_accuracy": {
+          "condition": "arnp_dg_1step_owm",
+          "delay": 3,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.1857421875,
+          "std": 0.1287478311596755,
+          "ci95": 0.15983591862841423,
+          "min": 0.0634765625,
+          "max": 0.3984375
+        }
+      }
+    },
+    "gru_sgd": {
+      "L1": {
+        "target_after_support": {
+          "condition": "gru_sgd",
+          "delay": 1,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.0796875,
+          "std": 0.14217891457596657,
+          "ci95": 0.17651013781083508,
+          "min": 0.0,
+          "max": 0.328125
+        },
+        "cl_mean_accuracy": {
+          "condition": "gru_sgd",
+          "delay": 1,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.0228515625,
+          "std": 0.041256731813388646,
+          "ci95": 0.05121878613101226,
+          "min": -0.021484375,
+          "max": 0.087890625
+        }
+      },
+      "L2": {
+        "target_after_support": {
+          "condition": "gru_sgd",
+          "delay": 2,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.2078125,
+          "std": 0.19483143881514925,
+          "ci95": 0.24187640071461336,
+          "min": -0.00390625,
+          "max": 0.40625
+        },
+        "cl_mean_accuracy": {
+          "condition": "gru_sgd",
+          "delay": 2,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.0181640625,
+          "std": 0.06992010188918034,
+          "ci95": 0.08680335517410845,
+          "min": -0.0751953125,
+          "max": 0.09765625
+        }
+      },
+      "L3": {
+        "target_after_support": {
+          "condition": "gru_sgd",
+          "delay": 3,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.1765625,
+          "std": 0.2415313692747797,
+          "ci95": 0.2998527271324207,
+          "min": -0.05078125,
+          "max": 0.46484375
+        },
+        "cl_mean_accuracy": {
+          "condition": "gru_sgd",
+          "delay": 3,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.078515625,
+          "std": 0.09151750624320251,
+          "ci95": 0.11361577549855774,
+          "min": -0.037109375,
+          "max": 0.197265625
+        }
+      }
+    },
+    "gru_replay": {
+      "L1": {
+        "target_after_support": {
+          "condition": "gru_replay",
+          "delay": 1,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": -0.0296875,
+          "std": 0.06265849045246183,
+          "ci95": 0.07778831915947437,
+          "min": -0.08203125,
+          "max": 0.0703125
+        },
+        "cl_mean_accuracy": {
+          "condition": "gru_replay",
+          "delay": 1,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.0048828125,
+          "std": 0.04220738825190295,
+          "ci95": 0.05239899277046625,
+          "min": -0.044921875,
+          "max": 0.06640625
+        }
+      },
+      "L2": {
+        "target_after_support": {
+          "condition": "gru_replay",
+          "delay": 2,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.18359375,
+          "std": 0.24338163271008148,
+          "ci95": 0.30214976431916174,
+          "min": -0.01171875,
+          "max": 0.46875
+        },
+        "cl_mean_accuracy": {
+          "condition": "gru_replay",
+          "delay": 2,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.1548828125,
+          "std": 0.06604118980773062,
+          "ci95": 0.08198782181534882,
+          "min": 0.10546875,
+          "max": 0.2705078125
+        }
+      },
+      "L3": {
+        "target_after_support": {
+          "condition": "gru_replay",
+          "delay": 3,
+          "metric": "target_after_support",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.02109375,
+          "std": 0.0839434856856832,
+          "ci95": 0.10421289451316712,
+          "min": -0.1015625,
+          "max": 0.125
+        },
+        "cl_mean_accuracy": {
+          "condition": "gru_replay",
+          "delay": 3,
+          "metric": "cl_mean_accuracy",
+          "from_h": 64,
+          "to_h": 1024,
+          "n": 5,
+          "mean": 0.090625,
+          "std": 0.10135664986172051,
+          "ci95": 0.1258307273514732,
+          "min": -0.0439453125,
+          "max": 0.2001953125
+        }
+      }
+    }
+  },
+  "h4d_ood_width_gain_64_to_1024": {
+    "arnp_ungated_owm": {
+      "L1": {
+        "condition": "arnp_ungated_owm",
+        "delay": 1,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.2734375,
+        "std": 0.15445749156068395,
+        "ci95": 0.19175356066405586,
+        "min": 0.1328125,
+        "max": 0.50390625
+      },
+      "L2": {
+        "condition": "arnp_ungated_owm",
+        "delay": 2,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.003125,
+        "std": 0.014976788681781886,
+        "ci95": 0.01859315807881356,
+        "min": -0.01953125,
+        "max": 0.015625
+      },
+      "L3": {
+        "condition": "arnp_ungated_owm",
+        "delay": 3,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": -0.0140625,
+        "std": 0.029569048230899318,
+        "ci95": 0.03670893672058957,
+        "min": -0.0546875,
+        "max": 0.015625
+      }
+    },
+    "head_sgd_owm_dg": {
+      "L1": {
+        "condition": "head_sgd_owm_dg",
+        "delay": 1,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.0125,
+        "std": 0.01118579770568465,
+        "ci95": 0.013886775689932488,
+        "min": -0.00390625,
+        "max": 0.02734375
+      },
+      "L2": {
+        "condition": "head_sgd_owm_dg",
+        "delay": 2,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": -0.0109375,
+        "std": 0.01689199086753098,
+        "ci95": 0.020970814447554248,
+        "min": -0.03125,
+        "max": 0.01171875
+      },
+      "L3": {
+        "condition": "head_sgd_owm_dg",
+        "delay": 3,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.00078125,
+        "std": 0.024766980443980246,
+        "ci95": 0.030747337918306028,
+        "min": -0.03125,
+        "max": 0.03125
+      }
+    },
+    "arnp_dg_1step_owm": {
+      "L1": {
+        "condition": "arnp_dg_1step_owm",
+        "delay": 1,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.33359375,
+        "std": 0.09896004658604654,
+        "ci95": 0.12285542840697965,
+        "min": 0.2265625,
+        "max": 0.46875
+      },
+      "L2": {
+        "condition": "arnp_dg_1step_owm",
+        "delay": 2,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.28359375,
+        "std": 0.14177588945949607,
+        "ci95": 0.17600979625835103,
+        "min": 0.140625,
+        "max": 0.47265625
+      },
+      "L3": {
+        "condition": "arnp_dg_1step_owm",
+        "delay": 3,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.17265625,
+        "std": 0.20876339075688652,
+        "ci95": 0.25917243061148015,
+        "min": -0.05859375,
+        "max": 0.390625
+      }
+    },
+    "gru_sgd": {
+      "L1": {
+        "condition": "gru_sgd",
+        "delay": 1,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.09140625,
+        "std": 0.15402715745729711,
+        "ci95": 0.191219315961738,
+        "min": 0.0,
+        "max": 0.35546875
+      },
+      "L2": {
+        "condition": "gru_sgd",
+        "delay": 2,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.20390625,
+        "std": 0.1959637579594598,
+        "ci95": 0.2432821352344202,
+        "min": -0.01953125,
+        "max": 0.375
+      },
+      "L3": {
+        "condition": "gru_sgd",
+        "delay": 3,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.165625,
+        "std": 0.21552802959932787,
+        "ci95": 0.26757049257362764,
+        "min": -0.05078125,
+        "max": 0.3984375
+      }
+    },
+    "gru_replay": {
+      "L1": {
+        "condition": "gru_replay",
+        "delay": 1,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": -0.0390625,
+        "std": 0.06424564141952549,
+        "ci95": 0.07975871144132939,
+        "min": -0.12109375,
+        "max": 0.0546875
+      },
+      "L2": {
+        "condition": "gru_replay",
+        "delay": 2,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.16484375,
+        "std": 0.25228448413943333,
+        "ci95": 0.31320234224459426,
+        "min": -0.08984375,
+        "max": 0.484375
+      },
+      "L3": {
+        "condition": "gru_replay",
+        "delay": 3,
+        "metric": "transfer_after_support",
+        "from_h": 64,
+        "to_h": 1024,
+        "n": 5,
+        "mean": 0.02734375,
+        "std": 0.06256100538299596,
+        "ci95": 0.07766729486345103,
+        "min": -0.046875,
+        "max": 0.09765625
+      }
+    }
+  }
+}

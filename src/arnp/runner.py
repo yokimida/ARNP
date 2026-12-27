@@ -44,9 +44,15 @@ def model_config(config):
                        recurrent_rule=config.recurrent_rule, recurrent_lr=config.recurrent_lr,
                        input_plasticity=config.input_plasticity, input_lr=config.input_lr,
                        pre_ema_decay=config.pre_ema_decay, owm_gamma=config.owm_gamma,
+                       owm_in_gamma=config.owm_in_gamma,
                        width_scaling=config.width_scaling,
                        ei_balanced_timescales=config.ei_balanced_timescales,
-                       dale_clamp=config.dale_clamp)
+                       dale_clamp=config.dale_clamp,
+                       dendritic_gating=config.dendritic_gating,
+                       dendritic_gate_rank=config.dendritic_gate_rank,
+                       online_credit=config.online_credit,
+                       gate_plasticity=config.gate_plasticity,
+                       gate_lr=config.gate_lr)
 
 
 def seed_everything(seed):
@@ -157,6 +163,9 @@ def run_experiment(config, folder, resume=False):
     if config.protocol_version == 4:
         from .study_runner import run_v4
         return run_v4(config, folder, resume)
+    if config.protocol_version == 5:
+        from .study_runner import run_v5
+        return run_v5(config, folder, resume)
     config.validate()
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)

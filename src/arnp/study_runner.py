@@ -23,13 +23,20 @@ from torch.nn import functional as F
 
 from .config import ExperimentConfig
 from .control import atomic_json, read_json, resource_guard, resource_status
-from .models import NeuroplasticNetwork, build_model, mup_adam_param_groups, mup_sgd_param_scales
+from .models import (
+    NeuroplasticNetwork,
+    build_model,
+    mup_adam_param_groups,
+    mup_adamw_param_groups,
+    mup_sgd_param_scales,
+)
 from .runner import evaluate, model_config, present, seed_everything, select_device, tensors
 from .tasks import TaskSpec
 
 PROTOCOL = "arnp-phase1-v2"
 PROTOCOL_V3 = "arnp-phase2-v1"
 PROTOCOL_V4 = "arnp-phase3-v1"
+PROTOCOL_V5 = "arnp-phase4-v1"
 
 
 def code_hash():
@@ -44,26 +51,56 @@ def specs_for(cfg):
 
 
 @torch.no_grad()
-def normalize_input_columns_(model, target_norm: float):
-    """Enforce uniform column L2 norms on input weights equally for ARNP and GRU."""
+def normalize_input_columns_(model, target_norm: float, mode: str = "legacy"):
+    """Enforce uniform column L2 norms on input weights equally for ARNP and GRU.
+
+    - ``mode='legacy'``: ARNP without gating normalizes ``input_projection.weight``;
+      ARNP with gating normalizes joint ``[input_projection.weight; gate_in.weight]``;
+      GRU normalizes each of its 3 gate blocks independently.
+    - ``mode='input_only'`` (Phase 4): normalizes ONLY the feature/candidate input
+      projection (``input_projection.weight`` for ARNP/ARNP-DG, candidate block
+      ``cell.weight_ih[2*H:3*H]`` for GRU), leaving gate input weights governed cleanly
+      by ``gate_weight_decay``.
+    """
     if isinstance(model, NeuroplasticNetwork):
-        w = model.input_projection.weight
-        norms = w.norm(dim=0, keepdim=True).clamp(min=1e-8)
-        w.mul_(target_norm / norms)
+        if model.config.dendritic_gating and mode == "legacy":
+            w_in = model.input_projection.weight
+            w_gate = model.gate_in.weight
+            norms = torch.sqrt(
+                w_in.square().sum(dim=0, keepdim=True) + w_gate.square().sum(dim=0, keepdim=True)
+            ).clamp(min=1e-8)
+            scale = target_norm / norms
+            w_in.mul_(scale)
+            w_gate.mul_(scale)
+        else:
+            w = model.input_projection.weight
+            norms = w.norm(dim=0, keepdim=True).clamp(min=1e-8)
+            w.mul_(target_norm / norms)
     else:
         h = model.config.hidden_size
         w = model.cell.weight_ih
-        for gate in range(3):
-            block = w[gate * h : (gate + 1) * h]
-            norms = block.norm(dim=0, keepdim=True).clamp(min=1e-8)
-            block.mul_(target_norm / norms)
+        if mode == "input_only":
+            cand = w[2 * h : 3 * h]
+            norms = cand.norm(dim=0, keepdim=True).clamp(min=1e-8)
+            cand.mul_(target_norm / norms)
+        else:
+            for gate in range(3):
+                block = w[gate * h : (gate + 1) * h]
+                norms = block.norm(dim=0, keepdim=True).clamp(min=1e-8)
+                block.mul_(target_norm / norms)
 
 
 @torch.no_grad()
-def initial_input_column_norm(model) -> float:
+def initial_input_column_norm(model, mode: str = "legacy") -> float:
     if isinstance(model, NeuroplasticNetwork):
+        if model.config.dendritic_gating and mode == "legacy":
+            w_in = model.input_projection.weight
+            w_gate = model.gate_in.weight
+            return float(torch.sqrt(w_in.square().sum(dim=0) + w_gate.square().sum(dim=0)).mean().item())
         return float(model.input_projection.weight.norm(dim=0).mean().item())
     h = model.config.hidden_size
+    if mode == "input_only":
+        return float(model.cell.weight_ih[2 * h : 3 * h].norm(dim=0).mean().item())
     return float(model.cell.weight_ih[:h].norm(dim=0).mean().item())
 
 
@@ -82,19 +119,29 @@ def connection_metrics(model, reference):
               "recurrent_fast_norm": None, "readout_fast_norm": None,
               "online_updates": int(model.plastic_updates) if is_local else int(model.online_updates)}
     if is_local and model.config.kind in {"plastic", "frozen"}:
-        result.update(fast_norm=joint_norm([model.recurrent_fast, model.readout_fast, model.bias_fast,
-                                            model.input_fast, model.input_bias_fast]),
-                      consolidated_norm=joint_norm([model.recurrent_consolidated, model.readout_consolidated,
-                                                    model.bias_consolidated, model.input_consolidated,
-                                                    model.input_bias_consolidated]),
+        fast_tensors = [model.recurrent_fast, model.readout_fast, model.bias_fast,
+                        model.input_fast, model.input_bias_fast]
+        cons_tensors = [model.recurrent_consolidated, model.readout_consolidated,
+                        model.bias_consolidated, model.input_consolidated,
+                        model.input_bias_consolidated]
+        if model.config.dendritic_gating:
+            fast_tensors.extend([model.gate_in_fast, model.gate_bias_fast])
+            cons_tensors.extend([model.gate_in_consolidated, model.gate_bias_consolidated])
+        result.update(fast_norm=joint_norm(fast_tensors),
+                      consolidated_norm=joint_norm(cons_tensors),
                       recurrent_fast_norm=joint_norm([model.recurrent_fast]),
                       readout_fast_norm=joint_norm([model.readout_fast, model.bias_fast]),
                       input_fast_norm=joint_norm([model.input_fast, model.input_bias_fast]))
+        if model.config.dendritic_gating:
+            result["gate_fast_norm"] = joint_norm([model.gate_in_fast, model.gate_bias_fast])
     return result
 
 
 def online_update(model, x, y, cfg):
     """Local feedback or ordinary SGD; GRU differentiates the full episode."""
+    if cfg.model == "plastic" and x.ndim == 3 and (cfg.protocol_version >= 5 or cfg.dendritic_gating or cfg.online_credit == "eprop"):
+        before, trace, update = model.adapt_sequence(x, y)
+        return before, trace, update
     with torch.no_grad():
         before, state, previous, frame, trace = present(model, x, cfg.delay)
     if cfg.model == "plastic":
@@ -1386,6 +1433,441 @@ def run_v4(cfg, folder, resume=False):
                         device=device, parameters=meta["parameters"],
                         total_learned_values=meta["total_learned_values"],
                     )
+
+            cursor += 1
+            totals["peak_rss_mb"] = max(totals["peak_rss_mb"], psutil.Process().memory_info().rss / 1024**2)
+            status("running", device=device)
+
+        commit(compact=True)
+        ckpt_path = folder / "checkpoint.pt"
+        summary.update(
+            elapsed_seconds=elapsed_base + time.perf_counter() - started,
+            timing=totals,
+            peak_vram_allocated_mb=torch.cuda.max_memory_allocated() / 1024**2 if device == "cuda" else 0.0,
+            checkpoint_size_mb=ckpt_path.stat().st_size / (1024.0 ** 2),
+            checkpoint_sha256=hashlib.sha256(ckpt_path.read_bytes()).hexdigest(),
+        )
+        atomic_json(folder / "summary.json", summary)
+        status("completed", device=device)
+        return summary
+    except Exception as exc:
+        status("failed", error=f"{type(exc).__name__}: {exc}")
+        raise
+    finally:
+        del model, optimizer
+        _free_device_memory(cfg.device if cfg.device != "auto" else ("cuda" if torch.cuda.is_available() else "cpu"))
+
+
+@torch.no_grad()
+def _consolidate_source_owm_multistep(
+    model: NeuroplasticNetwork, spec: TaskSpec, count: int, device: str, include_input: bool
+) -> None:
+    """Accumulate multi-step presynaptic OWM stats across {h_0..h_{T-2}} and {x_0..x_{T-1}}."""
+    if not model.owm_allocated or model.config.owm_gamma <= 0:
+        return
+    was_training = model.training
+    model.eval()
+    x_cov, _ = tensors(spec, count, "train", 0, device)
+    state = model.initial_state(x_cov.shape[0])
+    h_pre_steps: list[Tensor] = []
+    pre_state = state
+    if x_cov.ndim == 3:
+        for tick in range(x_cov.shape[1]):
+            pre_state = state
+            if tick > 0:
+                h_pre_steps.append(pre_state["h"].detach())
+            _, state = model(x_cov[:, tick], pre_state)
+        owm_h_pre = torch.stack(h_pre_steps, dim=1) if h_pre_steps else pre_state["h"].detach()
+    else:
+        _, state, pre_state, _, _ = present(model, x_cov, spec.delay)
+        owm_h_pre = pre_state["h"].detach()
+    model.observe_owm(
+        h_out=state["h"].detach(),
+        h_pre=owm_h_pre,
+        x_in=x_cov if include_input else None,
+    )
+    saved_rate = model.config.consolidation_rate
+    saved_cons = model.config.consolidation
+    model.config.consolidation_rate = 1.0
+    model.config.consolidation = True
+    model.consolidate()
+    model.config.consolidation_rate = saved_rate
+    model.config.consolidation = saved_cons
+    model.train(was_training)
+
+
+def run_v5(cfg, folder, resume=False):
+    """Protocol 5 (Phase 4): bio-inspired low-rank apical dendritic gating, forward e-prop
+    eligibility traces, decoupled owm_in_gamma, fair pretrain gate_weight_decay and input-only
+    column normalization, with compact final checkpoints and strict RAM/VRAM hygiene.
+    """
+    from .phase2_diagnostics import spectrum_diagnostics
+
+    cfg.validate()
+    folder = Path(folder)
+    folder.mkdir(parents=True, exist_ok=True)
+    identity = {"pid": os.getpid(), "process_created": psutil.Process().create_time()}
+    actions = (
+        ["pretrain"] * cfg.train_steps + ["baseline"] + ["support"] * cfg.support_examples
+        + ["after_support", "reset", "reload", "branches", "consolidate"]
+        + ["sequential"] * cfg.support_examples + ["final"]
+    )
+    cursor = 0
+
+    def status(value, **extra):
+        atomic_json(folder / "status.json", {**identity, "status": value, "step": cursor,
+                    "total_steps": len(actions), **extra})
+
+    status("starting")
+    model = None
+    optimizer = None
+    try:
+        resource_guard(min_available_mb=128)
+        os.environ.setdefault("CUBLAS_WORKSPACE_CONFIG", ":4096:8")
+        device = select_device(cfg.device)
+        seed_everything(cfg.seed)
+        model = build_model(model_config(cfg), device)
+        target_col_norm = initial_input_column_norm(model, mode=cfg.colnorm_mode)
+        if cfg.normalize_input_columns:
+            normalize_input_columns_(model, target_col_norm, mode=cfg.colnorm_mode)
+        optimizer = torch.optim.AdamW(
+            mup_adamw_param_groups(model, cfg.learning_rate, cfg.gate_weight_decay)
+        )
+        journal = {"metrics": [], "experiences": [], "evaluations": {}}
+        summary: dict = {
+            "source": "real_synthetic", "protocol": PROTOCOL_V5, "model": cfg.model,
+            "seed": cfg.seed, "hidden_size": cfg.hidden_size, "delay": cfg.delay,
+            "study_role": cfg.study_role, "width_scaling": cfg.width_scaling,
+            "dale_clamp": cfg.dale_clamp, "dendritic_gating": cfg.dendritic_gating,
+            "dendritic_gate_rank": cfg.dendritic_gate_rank,
+            "online_credit": cfg.online_credit, "gate_plasticity": cfg.gate_plasticity,
+            "owm_gamma": cfg.owm_gamma, "owm_in_gamma": cfg.owm_in_gamma,
+            "gate_weight_decay": cfg.gate_weight_decay, "colnorm_mode": cfg.colnorm_mode,
+            "mode": "two_task",
+        }
+        w_rec_baseline = (
+            model.effective_recurrent().detach().cpu().clone()
+            if isinstance(model, NeuroplasticNetwork)
+            else None
+        )
+        totals = {
+            "training_seconds": 0.0, "online_seconds": 0.0, "evaluation_seconds": 0.0,
+            "io_seconds": 0.0, "paused_seconds": 0.0, "effective_forward_steps": 0,
+            "peak_rss_mb": psutil.Process().memory_info().rss / 1024**2,
+        }
+        elapsed_base = 0.0
+
+        if resume:
+            payload = torch.load(folder / "checkpoint.pt", map_location=device, weights_only=True)
+            if payload["config"] != asdict(cfg) or payload["code_hash"] != code_hash():
+                raise ValueError("La configuración o el código cambió; creá otra corrida")
+            model.load_state_dict(payload["model"])
+            if payload.get("optimizer"):
+                optimizer.load_state_dict(payload["optimizer"])
+            cursor, journal, summary = payload["next_index"], payload["journal"], payload["summary"]
+            totals, elapsed_base = payload["totals"], payload["elapsed"]
+            target_col_norm = float(payload.get("target_col_norm", target_col_norm))
+            w_rec_baseline = payload.get("w_rec_baseline", w_rec_baseline)
+            if payload.get("rng_cpu") is not None:
+                torch.set_rng_state(payload["rng_cpu"].cpu())
+            if device == "cuda" and payload.get("rng_cuda"):
+                torch.cuda.set_rng_state_all([s.cpu() for s in payload["rng_cuda"]])
+            _project(folder, journal)
+        else:
+            if (folder / "checkpoint.pt").exists():
+                raise ValueError("Ya existe un checkpoint: usá reanudar o una carpeta nueva")
+            atomic_json(folder / "config.json", asdict(cfg))
+
+        split = "validation" if cfg.study_role == "development" else "test"
+        specs = specs_for(cfg)
+
+        owm_buf_vals = 0
+        if isinstance(model, NeuroplasticNetwork) and model.owm_allocated and cfg.owm_gamma > 0:
+            owm_buf_vals += model.owm_out_cov_cons.numel() + model.owm_out_projector.numel()
+            if cfg.model == "plastic" and cfg.recurrent_plasticity:
+                owm_buf_vals += model.owm_rec_cov_cons.numel() + model.owm_rec_projector.numel()
+            if cfg.model == "plastic" and (cfg.input_plasticity or cfg.gate_plasticity):
+                owm_buf_vals += model.owm_in_cov_cons.numel() + model.owm_in_projector.numel()
+
+        trainable_params = sum(p.numel() for p in model.parameters() if p.requires_grad)
+        meta = {
+            "source": "real_synthetic", "protocol": PROTOCOL_V5, "code_sha256": code_hash(),
+            "parameters": sum(p.numel() for p in model.parameters()),
+            "trainable_parameters": trainable_params,
+            "learned_buffer_values": sum(
+                b.numel() for n, b in model.named_buffers()
+                if cfg.model == "plastic" and n.endswith(("_fast", "_consolidated"))
+                and (cfg.recurrent_plasticity or not n.startswith("recurrent_"))
+                and (cfg.input_plasticity or not n.startswith("input_"))
+                and (cfg.gate_plasticity or not n.startswith("gate_"))
+            ),
+            "owm_buffer_values": owm_buf_vals,
+            "persistent_buffer_values": sum(b.numel() for b in model.buffers()),
+            "width_scaling": cfg.width_scaling,
+            "ei_balanced_timescales": bool(cfg.ei_balanced_timescales),
+            "dale_clamp": bool(cfg.dale_clamp),
+            "dendritic_gating": bool(cfg.dendritic_gating),
+            "dendritic_gate_rank": cfg.dendritic_gate_rank,
+            "online_credit": cfg.online_credit,
+            "gate_plasticity": bool(cfg.gate_plasticity),
+            "owm_gamma": cfg.owm_gamma,
+            "owm_in_gamma": cfg.owm_in_gamma,
+            "gate_weight_decay": cfg.gate_weight_decay,
+            "colnorm_mode": cfg.colnorm_mode,
+            "source_examples": cfg.train_steps * cfg.batch_size,
+            "online_update_steps_per_phase": cfg.support_examples,
+            "online_batch_size": cfg.online_batch_size,
+            "delay_steps": cfg.delay, "query_split": split, "device": device,
+            "torch": str(torch.__version__), "numpy": np.__version__, "hardware": resource_status(),
+            "owm_solver": "cpu_float64_cholesky_inverse_with_eigh_fallback",
+            "replay_buffer_size": cfg.replay_buffer_size,
+        }
+        meta["total_learned_values"] = meta["parameters"] + meta["learned_buffer_values"] + meta["owm_buffer_values"]
+        atomic_json(folder / "metadata.json", meta)
+
+        if device == "cuda":
+            torch.cuda.reset_peak_memory_stats()
+        started = time.perf_counter()
+
+        def sync():
+            if device == "cuda":
+                torch.cuda.synchronize()
+
+        @contextmanager
+        def timed(key):
+            sync()
+            start = time.perf_counter()
+            yield
+            sync()
+            totals[key] += time.perf_counter() - start
+
+        def commit(compact: bool = False):
+            with timed("io_seconds"):
+                state_cpu = {k: v.detach().cpu() for k, v in model.state_dict().items()}
+                payload: dict = {
+                    "format_version": 5, "config": asdict(cfg), "code_hash": code_hash(),
+                    "model": state_cpu, "next_index": cursor, "summary": summary,
+                    "journal": journal, "totals": totals,
+                    "elapsed": elapsed_base + time.perf_counter() - started,
+                    "compact": compact,
+                }
+                if not compact:
+                    payload.update(
+                        optimizer=optimizer.state_dict(),
+                        target_col_norm=target_col_norm,
+                        w_rec_baseline=w_rec_baseline,
+                        rng_cpu=torch.get_rng_state(),
+                        rng_cuda=torch.cuda.get_rng_state_all() if device == "cuda" else [],
+                    )
+                temp = folder / "checkpoint.tmp"
+                torch.save(payload, temp)
+                os.replace(temp, folder / "checkpoint.pt")
+                del state_cpu, payload
+                _project(folder, journal)
+
+        def eval_spec(spec: TaskSpec, query_split: str = split, current_model=None):
+            with timed("evaluation_seconds"):
+                return evaluate(current_model or model, spec, cfg.query_examples, device, cfg.delay, query_split)
+
+        def endpoint(phase_name: str):
+            measurements = {}
+            for name in specs:
+                q = eval_spec(specs[name])
+                ys = [r["target"] for r in q["records"]]
+                measurements[name] = {
+                    "accuracy": q["accuracy"], "loss": q["loss"],
+                    "majority_baseline": max(sum(ys), len(ys) - sum(ys)) / len(ys),
+                }
+                journal["evaluations"][f"{phase_name}:{name}"] = {
+                    "split": split, "spec": asdict(specs[name]), "records": q["records"],
+                }
+            summary[phase_name] = measurements
+            journal["metrics"].append({
+                "step": cursor, "phase": phase_name, "model": cfg.model,
+                "loss": measurements["target"]["loss"], "accuracy": measurements["target"]["accuracy"],
+                "retention": measurements["target"]["accuracy"],
+                "transfer": measurements["transfer"]["accuracy"],
+                "source_accuracy": measurements["source"]["accuracy"],
+                "split": split, "elapsed_seconds": elapsed_base + time.perf_counter() - started,
+            })
+
+        status("running", device=device)
+        pretrain_seen = cfg.train_steps * cfg.batch_size
+        bs = cfg.online_batch_size
+        source_buf_size = min(cfg.replay_buffer_size, pretrain_seen)
+        support_new_seen = (
+            cfg.support_examples * (bs // 2)
+            if (cfg.replay_buffer_size > 0 and cfg.model == "sgd" and bs >= 2)
+            else cfg.support_examples * bs
+        )
+        target_buf_size = min(cfg.replay_buffer_size, support_new_seen)
+
+        while cursor < len(actions):
+            action = read_json(folder / "command.json", {"action": "run"}).get("action", "run")
+            if action == "stop":
+                commit(compact=False)
+                status("stopped", device=device)
+                return summary
+            if action == "pause":
+                commit(compact=False)
+                status("paused", device=device)
+                pause_start = time.perf_counter()
+                while read_json(folder / "command.json").get("action") == "pause":
+                    time.sleep(0.25)
+                totals["paused_seconds"] += time.perf_counter() - pause_start
+                continue
+
+            phase = actions[cursor]
+            model.train()
+
+            if phase == "pretrain":
+                x, y = tensors(specs["source"], cfg.batch_size, "train", cursor * cfg.batch_size, device)
+                with timed("training_seconds"):
+                    optimizer.zero_grad(set_to_none=True)
+                    logits, _, _, _, _ = present(model, x, cfg.delay)
+                    loss = F.cross_entropy(logits, y)
+                    loss.backward()
+                    torch.nn.utils.clip_grad_norm_(model.parameters(), 1.0)
+                    optimizer.step()
+                    # Fair equivalent decoupled weight decay on GRU reset/update gate input rows [0:2H].
+                    if not isinstance(model, NeuroplasticNetwork) and cfg.gate_weight_decay > 0:
+                        with torch.no_grad():
+                            h_gru = model.config.hidden_size
+                            model.cell.weight_ih[: 2 * h_gru].mul_(
+                                1.0 - cfg.learning_rate * cfg.gate_weight_decay
+                            )
+                    if cfg.normalize_input_columns:
+                        normalize_input_columns_(model, target_col_norm, mode=cfg.colnorm_mode)
+                ticks = x.shape[1] if x.ndim == 3 else (3 + cfg.delay)
+                totals["effective_forward_steps"] += ticks * cfg.batch_size
+
+            elif phase == "baseline":
+                if isinstance(model, NeuroplasticNetwork):
+                    w_rec_baseline = model.effective_recurrent().detach().cpu().clone()
+                    if cfg.owm_gamma > 0 and model.owm_allocated:
+                        _consolidate_source_owm_multistep(
+                            model, specs["source"], min(256, pretrain_seen),
+                            device, include_input=(cfg.input_plasticity or cfg.gate_plasticity),
+                        )
+                        summary["baseline_owm"] = {
+                            "out_effective_rank": spectrum_diagnostics(model.owm_out_cov_cons)["effective_rank"],
+                            "rec_effective_rank": spectrum_diagnostics(model.owm_rec_cov_cons)["effective_rank"],
+                            "in_effective_rank": (
+                                spectrum_diagnostics(model.owm_in_cov_cons)["effective_rank"]
+                                if (cfg.input_plasticity or cfg.gate_plasticity) else None
+                            ),
+                        }
+                endpoint("baseline")
+
+            elif phase in {"support", "sequential"}:
+                start_index = cfg.train_steps + 1 if phase == "support" else cfg.train_steps + cfg.support_examples + 6
+                j = cursor - start_index
+                new_spec = specs["target"] if phase == "support" else TaskSpec(
+                    cfg.rule, "source", delay=cfg.delay, seed=cfg.seed + 2000, task_cue=True
+                )
+                if cfg.replay_buffer_size > 0 and cfg.model == "sgd" and bs >= 2:
+                    rep_spec = specs["source"] if phase == "support" else specs["target"]
+                    rep_split = "train" if phase == "support" else "support"
+                    rep_buf = source_buf_size if phase == "support" else target_buf_size
+                    n_new = bs // 2
+                    n_rep = bs - n_new
+                    x_new, y_new = tensors(new_spec, n_new, "support", j * n_new, device)
+                    x_rep, y_rep = _sample_replay_batch(rep_spec, rep_buf, j, n_rep, rep_split, device)
+                    x = torch.cat((x_new, x_rep), dim=0)
+                    y = torch.cat((y_new, y_rep), dim=0)
+                else:
+                    x, y = tensors(new_spec, bs, "support", j * bs, device)
+                with timed("online_seconds"):
+                    _, _, _ = online_update(model, x, y, cfg)
+                ticks = x.shape[1] if x.ndim == 3 else (3 + cfg.delay)
+                totals["effective_forward_steps"] += ticks * x.shape[0] * (2 if cfg.model == "sgd" else 1)
+
+            elif phase == "after_support":
+                if w_rec_baseline is not None:
+                    summary["recurrent_dale_interference_after_support"] = _dale_interference_ratio(
+                        model, w_rec_baseline, specs["source"], device, cfg.delay
+                    )
+                    summary["clamp_after_support"] = model.recurrent_clamp_fractions()
+                endpoint("after_support")
+
+            elif phase == "reset":
+                model.initial_state(1)
+                endpoint("reset")
+
+            elif phase == "reload":
+                commit(compact=True)
+                payload = torch.load(folder / "checkpoint.pt", map_location=device, weights_only=True)
+                reloaded = build_model(model_config(cfg), device)
+                reloaded.load_state_dict(payload["model"])
+                assert all(torch.equal(v, reloaded.state_dict()[k]) for k, v in model.state_dict().items())
+                del model, payload
+                model = reloaded
+                _free_device_memory(device)
+                endpoint("reload")
+
+            elif phase == "branches":
+                branches = {}
+                if isinstance(model, NeuroplasticNetwork) and cfg.model == "plastic":
+                    for fraction in (0.0, 0.5, 1.0):
+                        clone = deepcopy(model)
+                        clone.config = deepcopy(model.config)
+                        clone.config.consolidation_rate = fraction
+                        clone.config.consolidation = True
+                        clone.consolidate()
+                        preserved = eval_spec(specs["target"], current_model=clone)
+                        clone.reset_fast()
+                        branches[str(fraction)] = {
+                            "before_erasing": preserved["accuracy"],
+                            **{name: eval_spec(specs[name], current_model=clone)["accuracy"] for name in specs},
+                        }
+                        del clone
+                        _free_device_memory(device)
+                summary["consolidation_erase_branches"] = branches
+
+            elif phase == "consolidate":
+                model.consolidate()
+                endpoint("consolidate")
+
+            elif phase == "final":
+                if w_rec_baseline is not None:
+                    summary["recurrent_dale_interference_final"] = _dale_interference_ratio(
+                        model, w_rec_baseline, specs["source"], device, cfg.delay
+                    )
+                    summary["clamp_final"] = model.recurrent_clamp_fractions()
+                endpoint("final")
+                out_eff, rec_eff, in_eff = None, None, None
+                if isinstance(model, NeuroplasticNetwork) and model.owm_allocated and cfg.owm_gamma > 0:
+                    out_eff = spectrum_diagnostics(model.owm_out_cov_cons)["effective_rank"]
+                    rec_eff = spectrum_diagnostics(model.owm_rec_cov_cons)["effective_rank"]
+                    if cfg.input_plasticity or cfg.gate_plasticity:
+                        in_eff = spectrum_diagnostics(model.owm_in_cov_cons)["effective_rank"]
+                summary["adaptation_gain"] = summary["after_support"]["target"]["accuracy"] - summary["baseline"]["target"]["accuracy"]
+                summary["reset_loss"] = summary["after_support"]["target"]["accuracy"] - summary["reset"]["target"]["accuracy"]
+                summary["reload_loss"] = summary["reset"]["target"]["accuracy"] - summary["reload"]["target"]["accuracy"]
+                summary["target_forgetting"] = (
+                    max(summary[p]["target"]["accuracy"] for p in ("baseline", "after_support", "reset", "reload", "consolidate"))
+                    - summary["final"]["target"]["accuracy"]
+                )
+                summary["source_loss_after_target"] = summary["baseline"]["source"]["accuracy"] - summary["after_support"]["source"]["accuracy"]
+                summary["ood_gap"] = summary["after_support"]["transfer"]["accuracy"] - summary["after_support"]["target"]["accuracy"]
+                summary["cl_mean_accuracy"] = 0.25 * (
+                    summary["after_support"]["target"]["accuracy"]
+                    + summary["after_support"]["source"]["accuracy"]
+                    + summary["final"]["target"]["accuracy"]
+                    + summary["final"]["source"]["accuracy"]
+                )
+                summary.update(
+                    retention=summary["reload"]["target"]["accuracy"],
+                    transfer=summary["after_support"]["transfer"]["accuracy"],
+                    owm_out_eff_rank=out_eff,
+                    owm_out_rank_fraction=(out_eff / (cfg.hidden_size + 1)) if out_eff is not None else None,
+                    owm_rec_eff_rank=rec_eff,
+                    owm_rec_rank_fraction=(rec_eff / cfg.hidden_size) if rec_eff is not None else None,
+                    owm_in_eff_rank=in_eff,
+                    device=device, parameters=meta["parameters"],
+                    trainable_parameters=meta["trainable_parameters"],
+                    total_learned_values=meta["total_learned_values"],
+                )
 
             cursor += 1
             totals["peak_rss_mb"] = max(totals["peak_rss_mb"], psutil.Process().memory_info().rss / 1024**2)

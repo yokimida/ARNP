@@ -43,10 +43,16 @@ class ModelConfig:
     input_lr: float | None = None
     pre_ema_decay: float = 0.05
     owm_gamma: float = 0.0
+    owm_in_gamma: float | None = None
     width_scaling: str = "legacy"
     ei_balanced_timescales: bool = False
     allocate_owm: bool | None = None
     dale_clamp: bool = True
+    dendritic_gating: bool = False
+    dendritic_gate_rank: int = 16
+    online_credit: str = "1step"
+    gate_plasticity: bool = False
+    gate_lr: float | None = None
 
     def __post_init__(self) -> None:
         if self.kind not in {"plastic", "frozen", "gru", "sgd", "head_sgd"}:
@@ -67,10 +73,20 @@ class ModelConfig:
             raise ValueError("pre_ema_decay must be in (0, 1]")
         if self.owm_gamma < 0:
             raise ValueError("owm_gamma must be non-negative")
+        if self.owm_in_gamma is not None and self.owm_in_gamma < 0:
+            raise ValueError("owm_in_gamma must be non-negative")
         if self.width_scaling not in {"legacy", "mup"}:
             raise ValueError(f"Unknown width_scaling: {self.width_scaling}")
         if self.owm_gamma > 0 and self.allocate_owm is False:
             raise ValueError("allocate_owm cannot be False when owm_gamma > 0")
+        if self.dendritic_gate_rank < 1:
+            raise ValueError("dendritic_gate_rank must be >= 1")
+        if self.online_credit not in {"1step", "eprop"}:
+            raise ValueError(f"Unknown online_credit: {self.online_credit}")
+        if self.gate_lr is not None and self.gate_lr < 0:
+            raise ValueError("gate_lr must be non-negative")
+        if self.gate_plasticity and not self.dendritic_gating:
+            raise ValueError("gate_plasticity requires dendritic_gating=True")
 
 
 def detach_state(state: dict[str, Tensor]) -> dict[str, Tensor]:
@@ -181,6 +197,28 @@ class NeuroplasticNetwork(nn.Module):
             self.register_buffer("owm_in_cov_count", torch.zeros(()))
             self.register_buffer("owm_in_cov_cons", torch.zeros(config.input_dim + 1, config.input_dim + 1))
             self.register_buffer("owm_in_projector", torch.eye(config.input_dim + 1))
+        # Optional Phase 4 bio-inspired low-rank apical dendritic gating compartment.
+        # Allocated strictly when dendritic_gating=True so Fases 1-3 remain bit-for-bit identical.
+        if config.dendritic_gating:
+            rank = config.dendritic_gate_rank
+            self.gate_in = nn.Linear(config.input_dim, h)
+            self.gate_rec_down = nn.Linear(h, rank, bias=False)
+            self.gate_rec_up = nn.Linear(rank, h, bias=False)
+            nn.init.normal_(self.gate_in.weight, std=0.25 / math.sqrt(config.input_dim))
+            alpha_clamped = act_alpha.clamp(1e-4, 1.0 - 1e-4)
+            with torch.no_grad():
+                self.gate_in.bias.copy_(torch.log(alpha_clamped / (1.0 - alpha_clamped)))
+            down_std = (
+                0.1 * math.sqrt(MUP_REF_HIDDEN) / h
+                if config.width_scaling == "mup"
+                else 0.1 / math.sqrt(h)
+            )
+            nn.init.normal_(self.gate_rec_down.weight, std=down_std)
+            nn.init.normal_(self.gate_rec_up.weight, std=0.25 / math.sqrt(rank))
+            self.register_buffer("gate_in_fast", torch.zeros(h, config.input_dim))
+            self.register_buffer("gate_in_consolidated", torch.zeros(h, config.input_dim))
+            self.register_buffer("gate_bias_fast", torch.zeros(h))
+            self.register_buffer("gate_bias_consolidated", torch.zeros(h))
 
     @property
     def _hidden_scale(self) -> float:
@@ -240,7 +278,17 @@ class NeuroplasticNetwork(nn.Module):
             "hit_upper_fraction": float((signed >= max_w - 1e-6).sum().item()) / n_active,
         }
 
-    def _forward_with_drive(self, x: Tensor, state: dict[str, Tensor]) -> tuple[Tensor, dict[str, Tensor], Tensor]:
+    def _effective_gate(self, x: Tensor, previous: Tensor) -> tuple[Tensor, Tensor]:
+        gate_w = self.gate_in.weight + self.gate_in_fast + self.gate_in_consolidated
+        gate_b = self.gate_in.bias + self.gate_bias_fast + self.gate_bias_consolidated
+        u_gate = F.linear(x, gate_w, gate_b)
+        if self.config.recurrence:
+            u_gate = u_gate + self.gate_rec_up(self.gate_rec_down(previous))
+        return torch.sigmoid(u_gate), u_gate
+
+    def _forward_step_detail(
+        self, x: Tensor, state: dict[str, Tensor]
+    ) -> tuple[Tensor, dict[str, Tensor], Tensor, Tensor, Tensor]:
         if x.ndim != 2 or x.shape[1] != self.config.input_dim:
             raise ValueError(f"Expected [batch, {self.config.input_dim}] inputs")
         if state["h"].shape != (x.shape[0], self.config.hidden_size):
@@ -255,7 +303,12 @@ class NeuroplasticNetwork(nn.Module):
             drive = drive - 0.15 * state["adaptation"] * previous
         # Nonnegative bounded rate features ensure inhibitory sources cannot
         # reverse their functional sign through negative activations.
-        h = previous + self.activation_alpha * (F.relu(torch.tanh(drive)) - previous)
+        candidate = F.relu(torch.tanh(drive))
+        if self.config.dendritic_gating:
+            eff_alpha, _ = self._effective_gate(x, previous)
+        else:
+            eff_alpha = self.activation_alpha
+        h = previous + eff_alpha * (candidate - previous)
         old_memory = state["memory"] if self.config.recurrence else torch.zeros_like(previous)
         old_adaptation = state["adaptation"] if self.config.recurrence else torch.zeros_like(previous)
         old_pre = state["eligibility_pre"] if self.config.recurrence else torch.zeros_like(previous)
@@ -271,7 +324,11 @@ class NeuroplasticNetwork(nn.Module):
         }
         weights = self.readout.weight + self.readout_fast + self.readout_consolidated
         bias = self.readout.bias + self.bias_fast + self.bias_consolidated
-        return F.linear(h, weights, bias), next_state, drive
+        return F.linear(h, weights, bias), next_state, drive, eff_alpha, candidate
+
+    def _forward_with_drive(self, x: Tensor, state: dict[str, Tensor]) -> tuple[Tensor, dict[str, Tensor], Tensor]:
+        logits, next_state, drive, _, _ = self._forward_step_detail(x, state)
+        return logits, next_state, drive
 
     def forward(self, x: Tensor, state: dict[str, Tensor]) -> tuple[Tensor, dict[str, Tensor]]:
         logits, next_state, _ = self._forward_with_drive(x, state)
@@ -310,9 +367,10 @@ class NeuroplasticNetwork(nn.Module):
     def _refresh_owm_projectors(self) -> None:
         if not self.owm_allocated:
             return
+        in_gamma = self.config.owm_gamma if self.config.owm_in_gamma is None else self.config.owm_in_gamma
         self.owm_out_projector.copy_(self._psd_projector(self.owm_out_cov_cons, self.config.owm_gamma))
         self.owm_rec_projector.copy_(self._psd_projector(self.owm_rec_cov_cons, self.config.owm_gamma))
-        self.owm_in_projector.copy_(self._psd_projector(self.owm_in_cov_cons, self.config.owm_gamma))
+        self.owm_in_projector.copy_(self._psd_projector(self.owm_in_cov_cons, in_gamma))
 
     @torch.no_grad()
     def observe_owm(
@@ -340,9 +398,9 @@ class NeuroplasticNetwork(nn.Module):
             self.owm_out_cov_accum.add_(aug.T @ aug)
             self.owm_out_cov_count.add_(float(h_out.shape[0]))
         if h_pre is not None and self.config.recurrence:
-            h_scaled = h_pre.detach() * inv_sqrt_sh
-            self.owm_rec_cov_accum.add_(h_scaled.T @ h_scaled)
-            self.owm_rec_cov_count.add_(float(h_pre.shape[0]))
+            h_flat = h_pre.detach().reshape(-1, self.config.hidden_size) * inv_sqrt_sh
+            self.owm_rec_cov_accum.add_(h_flat.T @ h_flat)
+            self.owm_rec_cov_count.add_(float(h_flat.shape[0]))
         if x_in is not None:
             x_flat = x_in.detach().reshape(-1, self.config.input_dim) * inv_sqrt_sd
             x_aug = self._augment_bias(x_flat)
@@ -362,21 +420,24 @@ class NeuroplasticNetwork(nn.Module):
         return projected[:, :-1] * inv_sqrt_sh, projected[:, -1]
 
     @torch.no_grad()
-    def adapt(self, x: Tensor, y: Tensor, state: dict[str, Tensor], modulator: float = 1.0) -> dict[str, float]:
-        """Apply feedback to a support example, given its PRE-forward state.
-
-        ``state`` is not mutated. If modulation is ablated, the external gate is
-        replaced by one; this intentionally exposes learning to feedback that
-        would otherwise have been gated off. ``frozen`` never changes buffers.
-
-        When ``recurrent_rule == 'error_3factor'``, recurrent credit assignment
-        uses a 1-step symmetric readout projection ``W_out_eff^T @ e`` without
-        multi-step BPTT, paired with per-neuron bias-corrected EMA centering of
-        ``h_{T-1}``. When ``owm_gamma > 0``, readout updates are projected over
-        augmented ``[h_T, 1]`` via ``P_out`` and recurrent updates via ``P_rec``.
-        """
-        readout_weights_before = (self.readout.weight + self.readout_fast + self.readout_consolidated).detach().clone()
-        logits, observed, drive = self._forward_with_drive(x, detach_state(state))
+    def _apply_online_feedback(
+        self,
+        *,
+        x_final: Tensor,
+        y: Tensor,
+        pre_state: dict[str, Tensor],
+        logits: Tensor,
+        observed: dict[str, Tensor],
+        drive: Tensor,
+        eff_alpha: Tensor,
+        candidate: Tensor,
+        readout_weights_before: Tensor,
+        modulator: float = 1.0,
+        e_in: Tensor | None = None,
+        e_gate_in: Tensor | None = None,
+        owm_h_pre: Tensor | None = None,
+        owm_x_in: Tensor | None = None,
+    ) -> dict[str, float]:
         loss = F.cross_entropy(logits, y)
         accuracy = (logits.argmax(-1) == y).float().mean()
         gate = float(modulator) if self.config.modulation else 1.0
@@ -390,48 +451,51 @@ class NeuroplasticNetwork(nn.Module):
                   if self.config.recurrent_lr is None else self.config.recurrent_lr)
         in_lr = ((self.config.plastic_lr if self.config.input_plasticity else 0.0)
                  if self.config.input_lr is None else self.config.input_lr)
+        gate_lr = ((in_lr if (self.config.dendritic_gating and self.config.gate_plasticity) else 0.0)
+                   if self.config.gate_lr is None else self.config.gate_lr)
         if self.config.kind == "frozen" or gate == 0 or (
             self.config.plastic_lr == 0
             and (not self.config.recurrent_plasticity or rec_lr == 0)
             and (not self.config.input_plasticity or in_lr == 0)
+            and (not (self.config.dendritic_gating and self.config.gate_plasticity) or gate_lr == 0)
         ):
             return metrics
         error = F.one_hot(y, 2).to(logits.dtype) - logits.softmax(-1)
         h_out = observed["h"]
-        h_pre = state["h"].detach() if self.config.recurrence else torch.zeros_like(h_out)
+        h_pre = pre_state["h"].detach() if self.config.recurrence else torch.zeros_like(h_out)
         s_h = self._hidden_scale
         inv_sqrt_sh = 1.0 / math.sqrt(s_h)
         inv_sqrt_sd = 1.0 / math.sqrt(self._input_scale)
         if self.config.owm_gamma > 0 and self.owm_allocated:
             aug_in = self._augment_bias(h_out * inv_sqrt_sh)
             aug_proj = aug_in @ self.owm_out_projector
-            aug_delta = self.config.plastic_lr * gate * (error.T @ aug_proj) / x.shape[0]
+            aug_delta = self.config.plastic_lr * gate * (error.T @ aug_proj) / x_final.shape[0]
             delta = aug_delta[:, :-1] * inv_sqrt_sh
             bias_delta = aug_delta[:, -1]
         else:
-            delta = (self.config.plastic_lr / s_h) * gate * (error.T @ h_out) / x.shape[0]
+            delta = (self.config.plastic_lr / s_h) * gate * (error.T @ h_out) / x_final.shape[0]
             bias_delta = self.config.plastic_lr * gate * error.mean(0)
         self.readout_fast.add_(delta)
         self.bias_fast.add_(bias_delta)
 
-        # Shared 1-step symmetric readout projection delta_T (no multi-step BPTT).
-        need_delta_post = (
+        # Shared 1-step symmetric readout learning signal L_T = W_out_eff^T @ e (no BPTT).
+        need_learning_signal = (
             (self.config.recurrence and self.config.recurrent_plasticity and rec_lr > 0
              and self.config.recurrent_rule == "error_3factor")
             or (self.config.input_plasticity and in_lr > 0)
+            or (self.config.dendritic_gating and self.config.gate_plasticity and gate_lr > 0)
         )
+        learning_signal = None
         delta_post = None
-        if need_delta_post:
+        if need_learning_signal:
+            learning_signal = error @ readout_weights_before
             phi_prime = (drive > 0).to(logits.dtype) * (1.0 - torch.tanh(drive).square())
-            delta_post = (error @ readout_weights_before) * self.activation_alpha * phi_prime
+            delta_post = learning_signal * eff_alpha * phi_prime
 
         rec_norm = 0.0
         if self.config.recurrence and self.config.recurrent_plasticity and rec_lr > 0:
             if self.config.recurrent_rule == "error_3factor":
                 # 1-step symmetric readout projection (W_out_eff^T @ e), no multi-step BPTT.
-                # Note: pre_centered is intentionally in unscaled h-coordinates (O(1) entrywise,
-                # ||h||^2 = O(H)), while owm_rec_projector is dimensionless (eigenvalues in (0, 1]),
-                # so delta_post (O(1/H)) x pre_proj (O(1)) gives O(1/H) weights and O(1) drive!
                 beta = self.config.pre_ema_decay
                 steps = int(self.pre_ema_steps.item())
                 if steps > 0:
@@ -447,7 +511,7 @@ class NeuroplasticNetwork(nn.Module):
                     else pre_centered
                 )
                 assert delta_post is not None
-                rec_delta = rec_lr * gate * (delta_post.T @ pre_proj) / x.shape[0]
+                rec_delta = rec_lr * gate * (delta_post.T @ pre_proj) / x_final.shape[0]
             else:
                 pre = observed["eligibility_pre"]
                 post = observed["eligibility_post"]
@@ -455,7 +519,7 @@ class NeuroplasticNetwork(nn.Module):
                 post = post - post.mean(-1, keepdim=True)
                 confidence = (logits.softmax(-1).gather(1, y[:, None]).mean() - 0.5
                               if self.config.modulation else logits.new_tensor(1.0))
-                rec_delta = (rec_lr / s_h) * gate * confidence * (post.T @ pre) / x.shape[0]
+                rec_delta = (rec_lr / s_h) * gate * confidence * (post.T @ pre) / x_final.shape[0]
             if self.config.dale_clamp:
                 before = self.effective_recurrent()
                 total = before + rec_delta
@@ -469,31 +533,164 @@ class NeuroplasticNetwork(nn.Module):
 
         in_norm = 0.0
         if self.config.input_plasticity and in_lr > 0:
-            assert delta_post is not None
-            x_aug = self._augment_bias(x * inv_sqrt_sd)
-            x_proj = (
-                x_aug @ self.owm_in_projector
-                if (self.config.owm_gamma > 0 and self.owm_allocated)
-                else x_aug
-            )
-            in_aug_delta = (in_lr * s_h) * gate * (delta_post.T @ x_proj) / x.shape[0]
+            if e_in is not None:
+                assert learning_signal is not None
+                raw_in_aug = (e_in * learning_signal.unsqueeze(-1)).sum(dim=0) / x_final.shape[0]
+                proj_in_aug = (
+                    raw_in_aug @ self.owm_in_projector
+                    if (self.config.owm_gamma > 0 and self.owm_allocated)
+                    else raw_in_aug
+                )
+                in_aug_delta = (in_lr * s_h) * gate * proj_in_aug
+            else:
+                assert delta_post is not None
+                x_aug = self._augment_bias(x_final * inv_sqrt_sd)
+                x_proj = (
+                    x_aug @ self.owm_in_projector
+                    if (self.config.owm_gamma > 0 and self.owm_allocated)
+                    else x_aug
+                )
+                in_aug_delta = (in_lr * s_h) * gate * (delta_post.T @ x_proj) / x_final.shape[0]
             in_w_delta = in_aug_delta[:, :-1] * inv_sqrt_sd
             in_b_delta = in_aug_delta[:, -1]
             self.input_fast.add_(in_w_delta)
             self.input_bias_fast.add_(in_b_delta)
             in_norm = float(in_w_delta.square().sum()) + float(in_b_delta.square().sum())
 
+        gate_norm = 0.0
+        if self.config.dendritic_gating and self.config.gate_plasticity and gate_lr > 0:
+            assert learning_signal is not None
+            if e_gate_in is not None:
+                raw_gate_aug = (e_gate_in * learning_signal.unsqueeze(-1)).sum(dim=0) / x_final.shape[0]
+                proj_gate_aug = (
+                    raw_gate_aug @ self.owm_in_projector
+                    if (self.config.owm_gamma > 0 and self.owm_allocated)
+                    else raw_gate_aug
+                )
+                gate_aug_delta = (gate_lr * s_h) * gate * proj_gate_aug
+            else:
+                delta_gate = learning_signal * (candidate - h_pre) * eff_alpha * (1.0 - eff_alpha)
+                x_aug = self._augment_bias(x_final * inv_sqrt_sd)
+                x_proj = (
+                    x_aug @ self.owm_in_projector
+                    if (self.config.owm_gamma > 0 and self.owm_allocated)
+                    else x_aug
+                )
+                gate_aug_delta = (gate_lr * s_h) * gate * (delta_gate.T @ x_proj) / x_final.shape[0]
+            gate_w_delta = gate_aug_delta[:, :-1] * inv_sqrt_sd
+            gate_b_delta = gate_aug_delta[:, -1]
+            self.gate_in_fast.add_(gate_w_delta)
+            self.gate_bias_fast.add_(gate_b_delta)
+            gate_norm = float(gate_w_delta.square().sum()) + float(gate_b_delta.square().sum())
+
         if self.config.owm_gamma > 0 and self.owm_allocated:
+            record_in = self.config.input_plasticity or (self.config.dendritic_gating and self.config.gate_plasticity)
             self.observe_owm(
                 h_out,
-                h_pre if self.config.recurrence else None,
-                x_in=x if self.config.input_plasticity else None,
+                (owm_h_pre if owm_h_pre is not None else h_pre) if self.config.recurrence else None,
+                x_in=(owm_x_in if owm_x_in is not None else x_final) if record_in else None,
             )
         self.plastic_updates.add_(1)
         metrics["update_norm"] = math.sqrt(
-            float(delta.square().sum()) + float(bias_delta.square().sum()) + rec_norm + in_norm
+            float(delta.square().sum()) + float(bias_delta.square().sum()) + rec_norm + in_norm + gate_norm
         )
         return metrics
+
+    @torch.no_grad()
+    def adapt(self, x: Tensor, y: Tensor, state: dict[str, Tensor], modulator: float = 1.0) -> dict[str, float]:
+        """Apply feedback to a support example, given its PRE-forward state.
+
+        ``state`` is not mutated. If modulation is ablated, the external gate is
+        replaced by one; this intentionally exposes learning to feedback that
+        would otherwise have been gated off. ``frozen`` never changes buffers.
+
+        When ``recurrent_rule == 'error_3factor'``, recurrent credit assignment
+        uses a 1-step symmetric readout projection ``W_out_eff^T @ e`` without
+        multi-step BPTT, paired with per-neuron bias-corrected EMA centering of
+        ``h_{T-1}``. When ``owm_gamma > 0``, readout updates are projected over
+        augmented ``[h_T, 1]`` via ``P_out`` and recurrent updates via ``P_rec``.
+        """
+        readout_weights_before = (self.readout.weight + self.readout_fast + self.readout_consolidated).detach().clone()
+        logits, observed, drive, eff_alpha, candidate = self._forward_step_detail(x, detach_state(state))
+        return self._apply_online_feedback(
+            x_final=x, y=y, pre_state=state, logits=logits, observed=observed,
+            drive=drive, eff_alpha=eff_alpha, candidate=candidate,
+            readout_weights_before=readout_weights_before, modulator=modulator,
+        )
+
+    @torch.no_grad()
+    def adapt_sequence(
+        self, sequence: Tensor, y: Tensor, modulator: float = 1.0
+    ) -> tuple[Tensor, list[np.ndarray], dict[str, float]]:
+        """Run a full episode [B, T, D] forward (zero BPTT) and apply online feedback at t=T.
+
+        When ``online_credit == 'eprop'``, maintains strictly forward-only, neuron-local
+        diagonal eligibility traces ``e_in`` (and ``e_gate_in`` if ``gate_plasticity=True``)
+        of shape ``[B, H, D+1]`` carried across distractors by the dendritic retention
+        factor ``(1 - g_t)``. Also passes all active presynaptic states ``{h_0, ..., h_{T-2}}``
+        and all input frames ``{x_0, ..., x_{T-1}}`` to OWM covariance observation.
+        """
+        if sequence.ndim != 3 or sequence.shape[2] != self.config.input_dim:
+            raise ValueError(f"Expected [batch, steps, {self.config.input_dim}] sequence")
+        batch_size, steps, _ = sequence.shape
+        readout_weights_before = (self.readout.weight + self.readout_fast + self.readout_consolidated).detach().clone()
+        state = self.initial_state(batch_size)
+        use_eprop = self.config.online_credit == "eprop"
+        inv_sqrt_sd = 1.0 / math.sqrt(self._input_scale)
+        e_in = (
+            torch.zeros(batch_size, self.config.hidden_size, self.config.input_dim + 1,
+                        dtype=sequence.dtype, device=sequence.device)
+            if (use_eprop and self.config.input_plasticity)
+            else None
+        )
+        e_gate_in = (
+            torch.zeros(batch_size, self.config.hidden_size, self.config.input_dim + 1,
+                        dtype=sequence.dtype, device=sequence.device)
+            if (use_eprop and self.config.dendritic_gating and self.config.gate_plasticity)
+            else None
+        )
+        activities: list[np.ndarray] = []
+        h_pre_steps: list[Tensor] = []
+        pre_state = state
+        frame = sequence[:, 0]
+        logits = sequence.new_zeros((batch_size, 2))
+        drive = sequence.new_zeros((batch_size, self.config.hidden_size))
+        eff_alpha = sequence.new_zeros((batch_size, self.config.hidden_size))
+        candidate = sequence.new_zeros((batch_size, self.config.hidden_size))
+
+        for tick in range(steps):
+            frame = sequence[:, tick]
+            pre_state = state
+            if tick > 0:
+                h_pre_steps.append(pre_state["h"].detach())
+            logits, state, drive, eff_alpha, candidate = self._forward_step_detail(frame, pre_state)
+            activities.append(state["h"].detach().mean(0).cpu().numpy())
+            if e_in is not None or e_gate_in is not None:
+                x_aug = self._augment_bias(frame * inv_sqrt_sd)
+                retain = (1.0 - eff_alpha).unsqueeze(-1) if self.config.recurrence else None
+                if e_in is not None:
+                    phi_prime = (drive > 0).to(sequence.dtype) * (1.0 - torch.tanh(drive).square())
+                    local_in = (eff_alpha * phi_prime).unsqueeze(-1) * x_aug.unsqueeze(1)
+                    if retain is not None:
+                        e_in.mul_(retain).add_(local_in)
+                    else:
+                        e_in.copy_(local_in)
+                if e_gate_in is not None:
+                    prev_h = pre_state["h"] if self.config.recurrence else torch.zeros_like(candidate)
+                    local_gate = ((candidate - prev_h) * eff_alpha * (1.0 - eff_alpha)).unsqueeze(-1) * x_aug.unsqueeze(1)
+                    if retain is not None:
+                        e_gate_in.mul_(retain).add_(local_gate)
+                    else:
+                        e_gate_in.copy_(local_gate)
+
+        owm_h_pre = torch.stack(h_pre_steps, dim=1) if h_pre_steps else pre_state["h"].detach()
+        metrics = self._apply_online_feedback(
+            x_final=frame, y=y, pre_state=pre_state, logits=logits, observed=state,
+            drive=drive, eff_alpha=eff_alpha, candidate=candidate,
+            readout_weights_before=readout_weights_before, modulator=modulator,
+            e_in=e_in, e_gate_in=e_gate_in, owm_h_pre=owm_h_pre, owm_x_in=sequence,
+        )
+        return logits, activities, metrics
 
     @torch.no_grad()
     def consolidate(self) -> dict[str, float]:
@@ -509,11 +706,19 @@ class NeuroplasticNetwork(nn.Module):
         if self.config.kind == "frozen":
             rate = 0.0
         moved = 0.0
-        for fast_name, slow_name in (("recurrent_fast", "recurrent_consolidated"),
-                                    ("readout_fast", "readout_consolidated"),
-                                    ("bias_fast", "bias_consolidated"),
-                                    ("input_fast", "input_consolidated"),
-                                    ("input_bias_fast", "input_bias_consolidated")):
+        pairs = [
+            ("recurrent_fast", "recurrent_consolidated"),
+            ("readout_fast", "readout_consolidated"),
+            ("bias_fast", "bias_consolidated"),
+            ("input_fast", "input_consolidated"),
+            ("input_bias_fast", "input_bias_consolidated"),
+        ]
+        if self.config.dendritic_gating:
+            pairs.extend([
+                ("gate_in_fast", "gate_in_consolidated"),
+                ("gate_bias_fast", "gate_bias_consolidated"),
+            ])
+        for fast_name, slow_name in pairs:
             fast, slow = getattr(self, fast_name), getattr(self, slow_name)
             delta = fast * rate
             slow.add_(delta)
@@ -550,6 +755,9 @@ class NeuroplasticNetwork(nn.Module):
         self.bias_fast.zero_()
         self.input_fast.zero_()
         self.input_bias_fast.zero_()
+        if self.config.dendritic_gating:
+            self.gate_in_fast.zero_()
+            self.gate_bias_fast.zero_()
         if self.owm_allocated:
             self.owm_out_cov_accum.zero_()
             self.owm_out_cov_count.zero_()
@@ -578,6 +786,13 @@ class NeuroplasticNetwork(nn.Module):
             "source_sign": self.source_sign,
             "connection_mask": self.connection_mask,
         }
+        if self.config.dendritic_gating:
+            arrays.update({
+                "gate_in_fast": self.gate_in_fast,
+                "gate_in_consolidated": self.gate_in_consolidated,
+                "gate_bias_fast": self.gate_bias_fast,
+                "gate_bias_consolidated": self.gate_bias_consolidated,
+            })
         return {**{key: value.detach().cpu().numpy().copy() for key, value in arrays.items()},
                 "plastic_updates": int(self.plastic_updates),
                 "consolidation_steps": int(self.consolidation_steps),
@@ -671,12 +886,46 @@ def mup_adam_param_groups(model: nn.Module, lr: float) -> list[dict[str, Any]]:
         return [{"params": list(model.parameters()), "lr": lr}]
     s_h = cfg.hidden_size / MUP_REF_HIDDEN
     if isinstance(model, NeuroplasticNetwork):
-        scaled = [model.readout.weight]
-        base = [p for n, p in model.named_parameters() if n != "readout.weight"]
+        scaled_names = {"readout.weight"}
+        if model.config.dendritic_gating:
+            scaled_names.add("gate_rec_down.weight")
+        scaled = [p for n, p in model.named_parameters() if n in scaled_names]
+        base = [p for n, p in model.named_parameters() if n not in scaled_names]
         return [{"params": base, "lr": lr}, {"params": scaled, "lr": lr / s_h}]
     scaled = [p for n, p in model.named_parameters() if n in {"cell.weight_hh", "readout.weight"}]
     base = [p for n, p in model.named_parameters() if n not in {"cell.weight_hh", "readout.weight"}]
     return [{"params": base, "lr": lr}, {"params": scaled, "lr": lr / s_h}]
+
+
+def mup_adamw_param_groups(model: nn.Module, lr: float, gate_weight_decay: float = 0.0) -> list[dict[str, Any]]:
+    """Build AdamW parameter groups with mup lr scaling and optional weight decay on gate_in.weight."""
+    cfg = getattr(model, "config", None)
+    if cfg is None or getattr(cfg, "width_scaling", "legacy") != "mup":
+        return [{"params": list(model.parameters()), "lr": lr, "weight_decay": 0.0}]
+    s_h = cfg.hidden_size / MUP_REF_HIDDEN
+    if isinstance(model, NeuroplasticNetwork):
+        scaled_names = {"readout.weight"}
+        if model.config.dendritic_gating:
+            scaled_names.add("gate_rec_down.weight")
+        base_p, scaled_p, gate_p = [], [], []
+        for n, p in model.named_parameters():
+            if model.config.dendritic_gating and gate_weight_decay > 0 and n == "gate_in.weight":
+                gate_p.append(p)
+            elif n in scaled_names:
+                scaled_p.append(p)
+            else:
+                base_p.append(p)
+        groups: list[dict[str, Any]] = [
+            {"params": base_p, "lr": lr, "weight_decay": 0.0},
+            {"params": scaled_p, "lr": lr / s_h, "weight_decay": 0.0},
+        ]
+        if gate_p:
+            groups.append({"params": gate_p, "lr": lr, "weight_decay": float(gate_weight_decay)})
+        return groups
+    groups = mup_adam_param_groups(model, lr)
+    for g in groups:
+        g["weight_decay"] = 0.0
+    return groups
 
 
 def mup_sgd_param_scales(model: nn.Module) -> dict[str, float]:

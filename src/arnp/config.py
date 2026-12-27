@@ -35,20 +35,28 @@ class ExperimentConfig:
     input_lr: float | None = None
     pre_ema_decay: float = 0.05
     owm_gamma: float = 0.0
+    owm_in_gamma: float | None = None
     online_batch_size: int = 1
     normalize_input_columns: bool = False
+    colnorm_mode: str = "legacy"
+    gate_weight_decay: float = 0.0
     replay_buffer_size: int = 0
     width_scaling: str = "legacy"
     ei_balanced_timescales: bool = False
     dale_clamp: bool = True
     chain_rules: str = ""
+    dendritic_gating: bool = False
+    dendritic_gate_rank: int = 16
+    online_credit: str = "1step"
+    gate_plasticity: bool = False
+    gate_lr: float | None = None
 
     def validate(self):
         if self.model not in {"plastic", "frozen", "gru", "sgd", "head_sgd"}:
             raise ValueError("Modelo desconocido")
         if self.device not in {"auto", "cpu", "cuda"}:
             raise ValueError("Dispositivo inválido")
-        max_hidden = 2048 if self.protocol_version == 4 else 256
+        max_hidden = 2048 if self.protocol_version >= 4 else 256
         for name, low, high in [("hidden_size", 16, max_hidden), ("train_steps", 1, 2000),
                                 ("batch_size", 1, 128), ("support_examples", 1, 512),
                                 ("online_batch_size", 1, 128),
@@ -64,22 +72,36 @@ class ExperimentConfig:
             raise ValueError("Tasa de aprendizaje inválida")
         if not 0 <= self.consolidation_rate <= 1:
             raise ValueError("Consolidación debe estar entre 0 y 1")
-        if self.protocol_version not in {1, 2, 3, 4} or not 0 <= self.online_learning_rate <= 4:
+        if self.protocol_version not in {1, 2, 3, 4, 5} or not 0 <= self.online_learning_rate <= 4:
             raise ValueError("Protocolo o tasa online inválidos")
         if self.protocol_version == 1 and self.model == "head_sgd":
-            raise ValueError("head_sgd requiere protocolo 2, 3 o 4")
+            raise ValueError("head_sgd requiere protocolo 2, 3, 4 o 5")
         if self.recurrent_rule not in {"hebbian", "error_3factor"}:
             raise ValueError("recurrent_rule inválida")
         if self.recurrent_lr is not None and not 0 <= self.recurrent_lr <= 20:
             raise ValueError("recurrent_lr inválida")
         if self.input_lr is not None and not 0 <= self.input_lr <= 20:
             raise ValueError("input_lr inválida")
+        if self.gate_lr is not None and not 0 <= self.gate_lr <= 20:
+            raise ValueError("gate_lr inválida")
         if not 0 < self.pre_ema_decay <= 1:
             raise ValueError("pre_ema_decay debe estar en (0, 1]")
         if not 0 <= self.owm_gamma <= 10000:
             raise ValueError("owm_gamma inválida")
+        if self.owm_in_gamma is not None and not 0 <= self.owm_in_gamma <= 10000:
+            raise ValueError("owm_in_gamma inválida")
+        if self.colnorm_mode not in {"legacy", "input_only"}:
+            raise ValueError("colnorm_mode inválida")
+        if not 0 <= self.gate_weight_decay <= 10:
+            raise ValueError("gate_weight_decay inválida")
         if self.width_scaling not in {"legacy", "mup"}:
             raise ValueError("width_scaling inválida")
+        if self.dendritic_gate_rank < 1 or self.dendritic_gate_rank > 256:
+            raise ValueError("dendritic_gate_rank debe estar entre 1 y 256")
+        if self.online_credit not in {"1step", "eprop"}:
+            raise ValueError("online_credit inválida")
+        if self.gate_plasticity and not self.dendritic_gating:
+            raise ValueError("gate_plasticity requiere dendritic_gating=True")
         if self.protocol_version < 3 and (
             is_temporal_rule(self.rule)
             or self.recurrent_rule != "hebbian"
@@ -103,7 +125,18 @@ class ExperimentConfig:
             or not self.dale_clamp
             or bool(self.chain_rules)
         ):
-            raise ValueError("Reglas de Fase 3, width_scaling='mup', ei_balanced_timescales, dale_clamp=False y chain_rules requieren protocolo 4")
+            raise ValueError("Reglas de Fase 3, width_scaling='mup', ei_balanced_timescales, dale_clamp=False y chain_rules requieren protocolo 4 o 5")
+        if self.protocol_version < 5 and (
+            self.dendritic_gating
+            or self.dendritic_gate_rank != 16
+            or self.online_credit != "1step"
+            or self.gate_plasticity
+            or self.gate_lr is not None
+            or self.owm_in_gamma is not None
+            or self.gate_weight_decay > 0
+            or self.colnorm_mode != "legacy"
+        ):
+            raise ValueError("Opciones de Fase 4 (dendritic_gating, eprop, owm_in_gamma, gate_weight_decay, colnorm_mode) requieren protocolo 5")
         return self
 
     def to_dict(self):
